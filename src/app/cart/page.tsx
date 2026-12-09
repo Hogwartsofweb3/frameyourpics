@@ -117,6 +117,8 @@ export default function CartAndCheckoutPage() {
         items: cart.map((ci) => ({
           id: ci.id,
           productName: ci.design.productName,
+          productSlug: ci.design.productSlug,
+          frameImageUrl: ci.design.frameImageUrl,
           sizeLabel: ci.design.sizeLabel,
           dimensionsMm: `${ci.design.innerWidthMm} × ${ci.design.innerHeightMm} mm`,
           matLabel: ci.design.matName,
@@ -125,8 +127,13 @@ export default function CartAndCheckoutPage() {
           quantity: ci.quantity,
           sellingPrice: ci.design.unitPrice,
           costPriceSnapshot: Math.round(ci.design.unitPrice * 0.58),
-          previewUrl: ci.design.previewDataUrl,
+          previewUrl: ci.design.previewDataUrl || ci.design.photoUrl || undefined,
           printFileName: ci.design.photoFilename || undefined,
+          printFileKey: ci.design.photoStorageKey || undefined,
+          printWidthPx: ci.design.photoWidthPx || undefined,
+          printHeightPx: ci.design.photoHeightPx || undefined,
+          printFileSizeBytes: ci.design.photoFileSizeBytes,
+          effectiveDpi: ci.design.effectiveDpi,
           frameColorHex: ci.design.frameColorHex,
         })),
         events: [

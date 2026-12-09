@@ -56,7 +56,7 @@ export default function LoginPage() {
       if (oauthErr) setError(oauthErr.message);
       return;
     }
-    loginDemo("google.user@frameyourpics.com", "Adaeze O.", "customer");
+    loginDemo("customer@frameyourpics.com", "Adaeze O.", "customer");
     router.push("/account/orders");
   }
 
@@ -140,29 +140,6 @@ export default function LoginPage() {
               {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
-
-          <div className="mt-5 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                loginDemo("michael@frameyourpics.com", "Michael", "customer");
-                router.push("/account/orders");
-              }}
-              className="rounded-xl border border-[#DDD4C7] bg-[#F9F7F3] px-3 py-2 text-xs font-medium text-[#232629] hover:bg-[#EFEAE2]"
-            >
-              Demo Customer
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                loginDemo("ops@frameyourpics.com", "Ops Lead", "admin");
-                router.push("/admin");
-              }}
-              className="rounded-xl border border-[#DDD4C7] bg-[#EFEAE2] px-3 py-2 text-xs font-medium text-[#232629] hover:bg-[#E2D9CC]"
-            >
-              Demo Admin / Ops
-            </button>
-          </div>
 
           <p className="mt-6 text-center text-xs text-[#5C5852]">
             New to FrameYourPics?{" "}

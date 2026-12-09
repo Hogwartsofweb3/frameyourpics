@@ -23,7 +23,13 @@ export async function GET(
   const supplierName = search.get("supplierName") || order.supplierName || "Partner Workshop";
   const neededBy = search.get("neededBy") || order.expectedReadyAt || "Within 3 business days";
   const firstItem = order.items[0];
-  const printKey = firstItem?.printFileKey || `originals/${orderNumber}/print.jpg`;
+  const frameName = search.get("frameName") || firstItem?.productName || "Custom Frame";
+  const sizeLabel = search.get("sizeLabel") || firstItem?.sizeLabel || "A3";
+  const dimensionsMm = search.get("dimensionsMm") || firstItem?.dimensionsMm || "297 x 420 mm";
+  const matLabel = search.get("matLabel") || firstItem?.matLabel || "Archival Off-White (50mm)";
+  const glassLabel = search.get("glassLabel") || firstItem?.glassLabel || "Standard Clear Glass";
+  const printKey =
+    search.get("printKey") || firstItem?.printFileKey || `originals/${orderNumber}/hd-print.jpg`;
   const signedPrintUrl = await createSignedDownloadUrl(printKey, 604800);
 
   const pdfDoc = await PDFDocument.create();
@@ -68,16 +74,13 @@ export async function GET(
   };
 
   drawRow("ASSIGNED WORKSHOP", supplierName);
-  drawRow("FULFILMENT ROUTE", order.fulfilmentRoute.toUpperCase());
-  drawRow("FRAME PRODUCT", firstItem?.productName || "Custom Frame");
-  drawRow(
-    "SIZE & DIMENSIONS",
-    `${firstItem?.sizeLabel || "A3"} (${firstItem?.dimensionsMm || "297 x 420 mm"})`
-  );
+  drawRow("FULFILMENT WORKFLOW", "VENDOR FRAMES -> DELIVERS TO FRAMEYOURPICS HUB");
+  drawRow("FRAME MOULDING", frameName);
+  drawRow("SIZE & DIMENSIONS", `${sizeLabel} (${dimensionsMm.replace("×", "x")})`);
   drawRow("QUANTITY", String(firstItem?.quantity || 1));
-  drawRow("MAT / MOUNT", firstItem?.matLabel || "Archival Off-White (50mm)");
-  drawRow("GLAZING", firstItem?.glassLabel || "Standard Clear Glass");
-  drawRow("ORDER TYPE", firstItem?.isEmptyFrame ? "EMPTY FRAME ONLY" : "PRINT + FRAME ASSEMBLY");
+  drawRow("MAT / MOUNT", matLabel);
+  drawRow("GLAZING", glassLabel);
+  drawRow("ORDER TYPE", firstItem?.isEmptyFrame ? "EMPTY FRAME ONLY" : "FULL HD PRINT + FRAME ASSEMBLY");
 
   y -= 14;
   page.drawText("PRINT-READY FILE (PRIVATE SIGNED LINK — EXPIRES IN 7 DAYS)", {

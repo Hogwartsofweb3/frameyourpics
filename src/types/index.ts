@@ -135,6 +135,7 @@ export interface PhotoAsset {
   heightPx: number;
   mimeType: string;
   fileSizeBytes: number;
+  isCloudR2?: boolean;
   createdAt: string;
 }
 
@@ -148,9 +149,11 @@ export interface CropParams {
 export interface SavedDesign {
   id: string;
   photoUrl: string | null;
+  photoStorageKey?: string | null;
   photoFilename: string | null;
   photoWidthPx: number;
   photoHeightPx: number;
+  photoFileSizeBytes?: number;
   productId: string;
   productSlug: string;
   productName: string;
@@ -208,6 +211,7 @@ export interface OrderEvent {
 export interface OrderItemRecord {
   id: string;
   productName: string;
+  productCode?: string;
   productSlug?: string;
   frameImageUrl?: string;
   sizeLabel: string;
@@ -221,6 +225,10 @@ export interface OrderItemRecord {
   previewUrl?: string;
   printFileName?: string;
   printFileKey?: string;
+  printWidthPx?: number;
+  printHeightPx?: number;
+  printFileSizeBytes?: number;
+  effectiveDpi?: number | null;
   frameColorHex: string;
 }
 

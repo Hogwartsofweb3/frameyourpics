@@ -64,6 +64,8 @@ interface StoreContextValue {
   removeFromCart: (cartItemId: string) => void;
   clearCart: () => void;
   savedPhotos: PhotoAsset[];
+  activePhoto: PhotoAsset | null;
+  setActivePhoto: (photo: PhotoAsset | null) => void;
   addSavedPhoto: (photo: PhotoAsset) => void;
   removeSavedPhoto: (photoId: string) => void;
   savedDesigns: SavedDesign[];
@@ -104,13 +106,7 @@ const STORAGE_KEY = "frameyourpics_state_v2";
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
-  const [user, setUser] = useState<AuthUser | null>({
-    id: "usr-demo-admin",
-    email: "michael@frameyourpics.com",
-    fullName: "Michael",
-    phone: "+234 803 123 4567",
-    role: "admin",
-  });
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [products, setProducts] = useState<FrameProduct[]>(FRAME_PRODUCTS);
   const [matOptions, setMatOptions] = useState<MatOption[]>(MAT_OPTIONS);
   const [glassOptions, setGlassOptions] = useState<GlassOption[]>(GLASS_OPTIONS);
@@ -118,6 +114,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [savedPhotos, setSavedPhotos] = useState<PhotoAsset[]>([]);
+  const [activePhoto, setActivePhoto] = useState<PhotoAsset | null>(null);
   const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>(INITIAL_ORDERS);
   const [suppliers, setSuppliers] = useState<Supplier[]>(INTERNAL_SUPPLIERS);
@@ -133,6 +130,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        if (parsed.user) setUser(parsed.user);
         if (Array.isArray(parsed.products) && parsed.products.length >= 33) {
           setProducts(parsed.products);
         }
@@ -141,7 +139,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (Array.isArray(parsed.deliveryZones)) setDeliveryZones(parsed.deliveryZones);
         if (parsed.settings) setSettings(parsed.settings);
         if (Array.isArray(parsed.cart)) setCart(parsed.cart);
-        if (Array.isArray(parsed.savedPhotos)) setSavedPhotos(parsed.savedPhotos);
+        if (Array.isArray(parsed.savedPhotos)) {
+          setSavedPhotos(parsed.savedPhotos);
+          if (parsed.activePhoto) {
+            setActivePhoto(parsed.activePhoto);
+          } else if (parsed.savedPhotos.length > 0) {
+            setActivePhoto(parsed.savedPhotos[0]);
+          }
+        }
         if (Array.isArray(parsed.savedDesigns)) setSavedDesigns(parsed.savedDesigns);
         if (Array.isArray(parsed.orders) && parsed.orders.length > 0) setOrders(parsed.orders);
         if (Array.isArray(parsed.suppliers) && parsed.suppliers.length > 0) {
@@ -166,6 +171,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          user,
           products,
           matOptions,
           glassOptions,
@@ -173,6 +179,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           settings,
           cart,
           savedPhotos,
+          activePhoto,
           savedDesigns,
           orders,
           suppliers,
@@ -188,6 +195,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [
     hydrated,
+    user,
     products,
     matOptions,
     glassOptions,
@@ -195,6 +203,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     settings,
     cart,
     savedPhotos,
+    activePhoto,
     savedDesigns,
     orders,
     suppliers,
@@ -261,10 +270,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addSavedPhoto = (photo: PhotoAsset) => {
     setSavedPhotos((prev) => [photo, ...prev]);
+    setActivePhoto(photo);
   };
 
   const removeSavedPhoto = (photoId: string) => {
     setSavedPhotos((prev) => prev.filter((p) => p.id !== photoId));
+    setActivePhoto((prev) => (prev?.id === photoId ? null : prev));
   };
 
   const saveDesign = (design: SavedDesign) => {
@@ -448,6 +459,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         removeFromCart,
         clearCart,
         savedPhotos,
+        activePhoto,
+        setActivePhoto,
         addSavedPhoto,
         removeSavedPhoto,
         savedDesigns,

@@ -127,15 +127,18 @@ export function buildSupplierWhatsAppUrl(params: {
 }): string {
   const cleanPhone = params.supplierWhatsapp.replace(/[^0-9]/g, "");
   const message = [
-    `Hello ${params.supplierName}, new order from FrameYourPics:`,
+    `Hello ${params.supplierName}, new framing request from FrameYourPics:`,
     "",
-    `Order: #${params.orderNumber} | Needed by: ${params.neededBy}`,
-    `Item: ${params.frameName}, ${params.sizeLabel}, Qty ${params.quantity}`,
+    `Order: #${params.orderNumber} | Needed at Hub by: ${params.neededBy}`,
+    `Frame: ${params.frameName} | Size: ${params.sizeLabel} | Qty: ${params.quantity}`,
     `Mat: ${params.matLabel} | Glass: ${params.glassLabel}`,
-    `Print file (expires in 7 days): ${params.printFileUrl}`,
-    `Preview: ${params.previewUrl}`,
-    `Delivery: ${params.deliveryInstructions}`,
-    `Packaging: Corner protectors, rigid wrap, fragile labelling`,
+    "",
+    `UNCOMPRESSED ORIGINAL HD PHOTO (7-day link — print at full HD resolution):`,
+    `${params.printFileUrl}`,
+    "",
+    `Order Sheet PDF: ${params.previewUrl}`,
+    `Handoff: ${params.deliveryInstructions}`,
+    `Packaging: Corner protectors, rigid wrap, clean dust-free glazing`,
     "",
     `Please reply "OK" with your confirmed completion date.`,
   ].join("\n");

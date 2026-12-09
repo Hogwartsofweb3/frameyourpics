@@ -210,10 +210,10 @@ export default function HomePage() {
                         From {formatNgn(lowestPrice)}
                       </span>
                       <Link
-                        href={`/studio?frame=${product.slug}`}
+                        href={`/gallery/${product.slug}`}
                         className="text-xs font-semibold text-[#8C735B] underline underline-offset-4 hover:text-[#232629]"
                       >
-                        Frame Photo
+                        Upload &amp; Preview
                       </Link>
                     </div>
                   </div>

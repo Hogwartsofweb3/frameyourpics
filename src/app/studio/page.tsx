@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { useStore } from "@/context/store-context";
+import { uploadCustomerHdPhoto } from "@/lib/hd-upload";
 import { calculateEffectiveDpi, cn, formatNgn } from "@/lib/utils";
 import type { FrameCanvasHandle } from "@/components/studio/frame-canvas";
 
@@ -57,6 +58,7 @@ function StudioInner() {
     matOptions,
     glassOptions,
     settings,
+    activePhoto,
     addToCart,
     addSavedPhoto,
     saveDesign,
@@ -79,9 +81,22 @@ function StudioInner() {
     defaultProduct.variants.find((v) => v.sizeLabel === (initialSize || "A3")) ||
     defaultProduct.variants[0];
 
-  const [photoUrl, setPhotoUrl] = useState<string | null>(DEMO_PHOTOS[0].url);
-  const [photoFilename, setPhotoFilename] = useState<string>("family_portrait_sample.jpg");
-  const [photoDims, setPhotoDims] = useState({ w: DEMO_PHOTOS[0].w, h: DEMO_PHOTOS[0].h });
+  const [photoUrl, setPhotoUrl] = useState<string | null>(
+    activePhoto?.previewUrl || DEMO_PHOTOS[0].url
+  );
+  const [photoStorageKey, setPhotoStorageKey] = useState<string | null>(
+    activePhoto?.storageKey || null
+  );
+  const [photoFilename, setPhotoFilename] = useState<string>(
+    activePhoto?.originalFilename || "family_portrait_sample.jpg"
+  );
+  const [photoFileSizeBytes, setPhotoFileSizeBytes] = useState<number | undefined>(
+    activePhoto?.fileSizeBytes
+  );
+  const [photoDims, setPhotoDims] = useState({
+    w: activePhoto?.widthPx || DEMO_PHOTOS[0].w,
+    h: activePhoto?.heightPx || DEMO_PHOTOS[0].h,
+  });
   const [uploadStatus, setUploadStatus] = useState<string>("");
 
   const [productId, setProductId] = useState(defaultProduct.id);
@@ -132,63 +147,25 @@ function StudioInner() {
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 50 * 1024 * 1024) {
-      setUploadStatus("File exceeds 50 MB limit. Please choose a smaller image.");
-      return;
-    }
-
-    setUploadStatus("Preparing preview & checking print DPI...");
-    const objectUrl = URL.createObjectURL(file);
-
-    const probe = new window.Image();
-    probe.onload = () => {
-      setPhotoDims({ w: probe.naturalWidth, h: probe.naturalHeight });
-      setPhotoUrl(objectUrl);
-      setPhotoFilename(file.name);
+    setUploadStatus("Uploading untouched HD original & checking DPI...");
+    try {
+      const asset = await uploadCustomerHdPhoto(file);
+      addSavedPhoto(asset);
+      setPhotoDims({ w: asset.widthPx, h: asset.heightPx });
+      setPhotoUrl(asset.previewUrl);
+      setPhotoStorageKey(asset.storageKey);
+      setPhotoFilename(asset.originalFilename);
+      setPhotoFileSizeBytes(asset.fileSizeBytes);
       setZoom(1);
       setRotation(0);
       setOffset({ x: 0, y: 0 });
-
-      addSavedPhoto({
-        id: `ph-${Date.now()}`,
-        storageKey: `originals/local/${file.name}`,
-        previewUrl: objectUrl,
-        originalFilename: file.name,
-        widthPx: probe.naturalWidth,
-        heightPx: probe.naturalHeight,
-        mimeType: file.type || "image/jpeg",
-        fileSizeBytes: file.size,
-        createdAt: new Date().toISOString(),
-      });
-
-      setUploadStatus(`Loaded ${file.name} (${probe.naturalWidth} × ${probe.naturalHeight} px)`);
-    };
-    probe.src = objectUrl;
-
-    try {
-      const res = await fetch("/api/storage/presign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          filename: file.name,
-          contentType: file.type || "image/jpeg",
-          fileSizeBytes: file.size,
-          folder: "originals",
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (!data.isMock && data.uploadUrl) {
-          await fetch(data.uploadUrl, {
-            method: "PUT",
-            headers: { "Content-Type": file.type || "image/jpeg" },
-            body: file,
-          });
-          setUploadStatus(`Secured in private R2 storage • ${file.name}`);
-        }
-      }
-    } catch {
-      // Local preview continues working seamlessly
+      setUploadStatus(
+        `${asset.isCloudR2 ? "HD Original Secured in R2" : "HD Original Retained"} • ${asset.originalFilename} (${asset.widthPx}×${asset.heightPx}px)`
+      );
+    } catch (err) {
+      setUploadStatus(
+        err instanceof Error ? err.message : "Could not upload image."
+      );
     }
   }
 
@@ -197,9 +174,11 @@ function StudioInner() {
     return {
       id: `des-${Date.now()}`,
       photoUrl,
+      photoStorageKey,
       photoFilename,
       photoWidthPx: photoDims.w,
       photoHeightPx: photoDims.h,
+      photoFileSizeBytes,
       productId: product.id,
       productSlug: product.slug,
       productName: `${product.name} (${product.code})`,

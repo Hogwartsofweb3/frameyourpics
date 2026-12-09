@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Navbar } from "@/components/layout/navbar";
+import { usePathname, useRouter } from "next/navigation";
+import { ExternalLink, LogOut } from "lucide-react";
+import { useStore } from "@/context/store-context";
 import { cn } from "@/lib/utils";
+import AdminLoginPage from "@/app/admin/login/page";
 
 const ADMIN_TABS = [
   { href: "/admin", label: "Overview", exact: true },
-  { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/orders", label: "Orders & HD Files" },
   { href: "/admin/catalogue", label: "Catalogue (33)", exact: true },
   { href: "/admin/catalogue/options", label: "Mat & Glass" },
   { href: "/admin/suppliers", label: "Suppliers & Ledger" },
@@ -22,13 +24,60 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, logout } = useStore();
+
+  // Dedicated standalone login route or gate when user is not admin/staff
+  const isAuthorizedStaff = user?.role === "admin" || user?.role === "staff";
+  if (pathname === "/admin/login" || !isAuthorizedStaff) {
+    return <AdminLoginPage />;
+  }
 
   return (
     <div className="min-h-screen bg-[#F9F7F3] text-[#232629]">
-      <Navbar />
+      {/* Dedicated Standalone Admin Header (Separate from Customer Storefront) */}
+      <header className="border-b border-[#DDD4C7] bg-[#EFEAE2]">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#232629] text-xs font-bold text-white">
+              FP
+            </span>
+            <span className="text-sm font-bold text-[#232629]">
+              FrameYourPics • Admin &amp; Operations
+            </span>
+            <span className="hidden rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#8C735B] sm:inline-block">
+              {user.role}
+            </span>
+          </div>
 
+          <div className="flex items-center gap-3 text-xs">
+            <span className="hidden text-[#5C5852] md:inline">
+              {user.fullName} ({user.email})
+            </span>
+            <Link
+              href="/"
+              target="_blank"
+              className="inline-flex items-center gap-1 rounded-full border border-[#CFC5B6] bg-white px-3 py-1.5 font-medium text-[#232629] hover:bg-[#F9F7F3]"
+            >
+              Customer Store <ExternalLink className="h-3 w-3" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                router.push("/admin/login");
+              }}
+              className="inline-flex items-center gap-1 rounded-full bg-[#232629] px-3.5 py-1.5 font-semibold text-white hover:bg-[#3A3E42]"
+            >
+              <LogOut className="h-3 w-3" /> Sign Out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Warm-Beige Top-Tab Admin Navigation */}
       <div className="border-b border-[#DDD4C7] bg-[#F5F1EA]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between overflow-x-auto px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center overflow-x-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-5" aria-label="Admin sections">
             {ADMIN_TABS.map((tab) => {
               const active = tab.exact
@@ -50,10 +99,6 @@ export default function AdminLayout({
               );
             })}
           </nav>
-
-          <span className="hidden rounded-full bg-[#EFEAE2] px-3 py-1 text-xs font-medium text-[#6E6962] xl:inline-block">
-            Internal Ops Console
-          </span>
         </div>
       </div>
 
