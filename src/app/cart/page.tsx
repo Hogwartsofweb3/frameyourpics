@@ -7,26 +7,34 @@ import { Lock, Minus, Plus, Trash2, ShoppingBag, ShieldCheck } from "lucide-reac
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useStore } from "@/context/store-context";
-import { DELIVERY_ZONES } from "@/lib/mock-data";
 import { calculateOrderTotals, formatNgn } from "@/lib/utils";
 
 export default function CartAndCheckoutPage() {
   const router = useRouter();
-  const { cart, updateCartQty, removeFromCart, clearCart, settings, user, addOrder } =
-    useStore();
+  const {
+    cart,
+    updateCartQty,
+    removeFromCart,
+    clearCart,
+    settings,
+    deliveryZones,
+    user,
+    addOrder,
+  } = useStore();
 
+  const activeZones = deliveryZones.filter((z) => z.isActive !== false);
   const [fullName, setFullName] = useState(user?.fullName || "");
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState(user?.phone || "");
   const [addressLine, setAddressLine] = useState("");
-  const [zoneId, setZoneId] = useState(DELIVERY_ZONES[0].id);
-  const [lga, setLga] = useState(DELIVERY_ZONES[0].lgas[0]);
+  const [zoneId, setZoneId] = useState(activeZones[0]?.id || "");
+  const [lga, setLga] = useState(activeZones[0]?.lgas[0] || "");
   const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const zone = DELIVERY_ZONES.find((z) => z.id === zoneId) || DELIVERY_ZONES[0];
+  const zone = activeZones.find((z) => z.id === zoneId) || activeZones[0];
   const subtotal = cart.reduce((sum, item) => sum + item.design.unitPrice * item.quantity, 0);
   const qualifiedFreeDelivery =
     zone.freeThresholdNgn !== null &&
@@ -199,10 +207,10 @@ export default function CartAndCheckoutPage() {
                   >
                     {/* Preview Thumbnail */}
                     <div className="flex h-28 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-2 shadow-sm">
-                      {item.design.previewDataUrl ? (
+                      {item.design.previewDataUrl || item.design.frameImageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={item.design.previewDataUrl}
+                          src={item.design.previewDataUrl || item.design.frameImageUrl}
                           alt={item.design.productName}
                           className="h-full w-full object-contain"
                         />
@@ -347,17 +355,17 @@ export default function CartAndCheckoutPage() {
                       Delivery Zone / Region
                     </label>
                     <select
-                      value={zoneId}
+                      value={zone.id}
                       onChange={(e) => {
                         const next =
-                          DELIVERY_ZONES.find((z) => z.id === e.target.value) ||
-                          DELIVERY_ZONES[0];
+                          activeZones.find((z) => z.id === e.target.value) ||
+                          activeZones[0];
                         setZoneId(next.id);
                         setLga(next.lgas[0] || "");
                       }}
                       className="mt-1 w-full rounded-xl border border-[#DDD4C7] bg-[#F9F7F3] px-3.5 py-2.5 text-sm outline-none focus:border-[#232629]"
                     >
-                      {DELIVERY_ZONES.map((z) => (
+                      {activeZones.map((z) => (
                         <option key={z.id} value={z.id}>
                           {z.name} ({z.feeNgn === 0 ? "Free" : formatNgn(z.feeNgn)})
                         </option>

@@ -32,11 +32,32 @@ export default function LoginPage() {
           return;
         }
       }
-      loginDemo(email || "customer@frameyourpics.com", email.split("@")[0] || "Customer", "customer");
+      loginDemo(
+        email || "customer@frameyourpics.com",
+        email.split("@")[0] || "Customer",
+        "customer"
+      );
       router.push("/account/orders");
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleGoogleSignIn() {
+    setError("");
+    if (isSupabaseConfigured()) {
+      const supabase = createSupabaseBrowserClient();
+      const { error: oauthErr } = await supabase!.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/account/orders`,
+        },
+      });
+      if (oauthErr) setError(oauthErr.message);
+      return;
+    }
+    loginDemo("google.user@frameyourpics.com", "Adaeze O.", "customer");
+    router.push("/account/orders");
   }
 
   return (
@@ -57,7 +78,24 @@ export default function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-full border border-[#DDD4C7] bg-white py-2.5 text-xs font-semibold text-[#232629] transition hover:bg-[#F9F7F3]"
+          >
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#232629] text-[10px] font-bold text-white">
+              G
+            </span>
+            Continue with Google
+          </button>
+
+          <div className="my-5 flex items-center gap-3 text-[11px] text-[#8C847B]">
+            <div className="h-px flex-1 bg-[#EFEAE2]" />
+            <span>or sign in with email</span>
+            <div className="h-px flex-1 bg-[#EFEAE2]" />
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-[#4A4D50]">
                 Email Address
@@ -73,9 +111,17 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#4A4D50]">
-                Password
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-medium text-[#4A4D50]">
+                  Password
+                </label>
+                <Link
+                  href="/auth/forgot-password"
+                  className="text-xs font-medium text-[#8C735B] hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <input
                 type="password"
                 required

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Mail, MessageCircle, Search, ShieldCheck, Star } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { CUSTOMER_REVIEWS } from "@/lib/mock-data";
+import { useStore } from "@/context/store-context";
 
 const FAQS = [
   {
@@ -26,6 +26,7 @@ const FAQS = [
 ];
 
 export default function HelpPage() {
+  const { reviews } = useStore();
   const [query, setQuery] = useState("");
   const filteredFaqs = FAQS.filter(
     (f) =>
@@ -59,7 +60,7 @@ export default function HelpPage() {
               </div>
             </div>
 
-            {CUSTOMER_REVIEWS.map((rev) => (
+            {reviews.map((rev) => (
               <div
                 key={rev.id}
                 className="rounded-2xl border border-[#DDD4C7] bg-white p-5"

@@ -40,27 +40,38 @@ export interface FrameVariant {
   innerWidthMm: number;
   innerHeightMm: number;
   weightKg: number;
-  costPrice: number; // Hidden from customers in public APIs
-  sellingPrice: number; // Framed print price (NGN)
-  emptyFramePrice: number; // Empty frame only price (NGN)
+  costPrice: number;
+  sellingPrice: number;
+  emptyFramePrice: number;
   isAvailable: boolean;
+}
+
+export interface FrameAperture {
+  /** Normalized 0..1 coordinates of the inner photo window inside the studio frame image */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  imgAspect: number; // width / height of the frame WebP image
 }
 
 export interface FrameProduct {
   id: string;
+  code: string; // e.g. FYP-01 .. FYP-33 for 1:1 dimension mapping
   slug: string;
   name: string;
   subtitle: string;
   description: string;
-  material: "Wood" | "Metal" | "PVC";
-  style: "Classic" | "Contemporary" | "Minimalist" | "Floating" | "Gallery";
+  material: "Wood" | "Metal" | "Ornate Hardwood";
+  style: "Classic" | "Contemporary" | "Minimalist" | "Ornate" | "Gallery" | "Panoramic";
   colour: string;
   colourHex: string;
-  borderGradient?: string;
+  accentHex?: string;
   frameWidthMm: number;
   frameDepthMm: number;
   rebateMm: number;
   images: string[];
+  aperture?: FrameAperture;
   primarySupplierId?: string;
   backupSupplierId?: string;
   leadTimeDays: number;
@@ -101,12 +112,13 @@ export interface DeliveryZone {
   freeThresholdNgn: number | null;
   estimatedDays: string;
   isPickup: boolean;
+  isActive?: boolean;
 }
 
 export interface StoreSettings {
   brandName: string;
   vatEnabled: boolean;
-  vatRate: number; // e.g., 7.5
+  vatRate: number;
   defaultMarginPercent: number;
   supportWhatsapp: string;
   supportEmail: string;
@@ -142,6 +154,7 @@ export interface SavedDesign {
   productId: string;
   productSlug: string;
   productName: string;
+  frameImageUrl?: string;
   frameColorHex: string;
   variantId: string;
   sizeLabel: string;
@@ -195,6 +208,8 @@ export interface OrderEvent {
 export interface OrderItemRecord {
   id: string;
   productName: string;
+  productSlug?: string;
+  frameImageUrl?: string;
   sizeLabel: string;
   dimensionsMm: string;
   matLabel: string;
@@ -242,6 +257,7 @@ export interface OrderRecord {
   expectedReadyAt?: string;
   courier?: string;
   trackingRef?: string;
+  proofOfDeliveryUrl?: string;
   internalNotes?: string;
 }
 
@@ -260,6 +276,7 @@ export interface SupplierPaymentRecord {
 export interface CustomerReview {
   id: string;
   productId: string;
+  orderNumber?: string;
   reviewerName: string;
   rating: number;
   comment: string;
@@ -277,5 +294,23 @@ export interface IssueRecord {
   description: string;
   status: "open" | "under_review" | "remake_ordered" | "refunded" | "resolved";
   refundAmountNgn: number;
+  createdAt: string;
+}
+
+export interface StaffAccount {
+  id: string;
+  fullName: string;
+  email: string;
+  role: "admin" | "staff";
+  active: boolean;
+  addedAt: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actorName: string;
+  action: string;
+  entity: string;
+  detail: string;
   createdAt: string;
 }

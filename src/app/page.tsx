@@ -1,37 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { Upload, Sliders, Truck, ShieldCheck, Star, ArrowRight } from "lucide-react";
+import { Upload, Sliders, Truck, ShieldCheck, Star, ArrowRight, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useStore } from "@/context/store-context";
-import { CUSTOMER_REVIEWS } from "@/lib/mock-data";
 import { formatNgn } from "@/lib/utils";
 
 export default function HomePage() {
-  const { products } = useStore();
-  const featured = products.filter((p) => p.isFeatured && p.status === "active").slice(0, 4);
+  const { products, reviews } = useStore();
+  const activeProducts = products.filter((p) => p.status === "active");
+  const featured = activeProducts.filter((p) => p.isFeatured).slice(0, 8);
+  const heroFrame =
+    activeProducts.find((p) => p.slug === "fyp-04-heritage-bronze-espresso") ||
+    activeProducts[0];
+  const ap = heroFrame?.aperture || { x: 0.3167, y: 0.2956, w: 0.3666, h: 0.4111, imgAspect: 0.8 };
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F9F7F3]">
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero Section (Mockup #1) */}
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        {/* Hero Section */}
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFEAE2] px-3.5 py-1 text-xs font-medium text-[#8C735B]">
-                Handcrafted in Nigeria • Delivered Nationwide
+                33 Curated Mouldings • Handcrafted in Nigeria
               </span>
-              <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-[#8C735B] sm:text-5xl lg:text-6xl">
+              <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#8C735B] sm:text-5xl lg:text-6xl">
                 Transform Your Memories into{" "}
                 <span className="text-[#232629]">Masterpieces.</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#5C5852]">
-                Custom framing made simple. Upload your photograph, preview it live
-                inside our curated solid wood and architectural metal frames, and
-                we&apos;ll handcraft and deliver it ready to hang.
+                Upload your photograph, preview it live inside our 33 real
+                artisan-crafted wood, metal, and gilded baroque frames, and get
+                museum-grade framed prints delivered to your door.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -46,7 +50,7 @@ export default function HomePage() {
                   href="/gallery"
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CFC5B6] bg-white px-7 py-4 text-sm font-semibold text-[#232629] transition hover:bg-[#EFEAE2]"
                 >
-                  Browse Curated Frames
+                  Explore All {activeProducts.length} Frames
                 </Link>
               </div>
 
@@ -55,27 +59,50 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* Hero Framed Showcase */}
+            {/* Hero Real Frame Composite Showcase */}
             <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-3xl border border-[#DDD4C7] bg-[#EFEAE2] p-8 sm:p-12">
-                <div className="mx-auto max-w-sm rounded-sm border-[14px] border-[#5B3E2B] bg-[#F5F1E8] p-6 shadow-2xl">
-                  <div className="aspect-[4/5] overflow-hidden bg-[#D5CDC2] shadow-inner">
+              <div className="relative overflow-hidden rounded-3xl border border-[#DDD4C7] bg-[#EAE6DD] p-6 sm:p-10">
+                <div className="relative mx-auto max-w-[340px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={heroFrame.images[0]}
+                    alt={heroFrame.name}
+                    className="block h-auto w-full rounded-lg shadow-sm"
+                  />
+                  {/* Customer Portrait Composited Inside Exact Frame Aperture */}
+                  <div
+                    className="absolute overflow-hidden shadow-inner"
+                    style={{
+                      left: `${ap.x * 100}%`,
+                      top: `${ap.y * 100}%`,
+                      width: `${ap.w * 100}%`,
+                      height: `${ap.h * 100}%`,
+                    }}
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=800&q=80"
-                      alt="Framed family memory in walnut frame"
+                      src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=80"
+                      alt="Framed family portrait"
                       className="h-full w-full object-cover"
                     />
                   </div>
                 </div>
-                <div className="mt-6 flex items-center justify-between rounded-2xl bg-white/90 px-4 py-3 text-xs backdrop-blur">
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/95 px-4 py-3 text-xs backdrop-blur">
                   <div>
-                    <p className="font-semibold text-[#232629]">The Gallery Walnut • A3</p>
-                    <p className="text-[#6E6962]">50mm Archival Cream Mat • Anti-Glare Acrylic</p>
+                    <p className="font-semibold text-[#232629]">
+                      {heroFrame.name} ({heroFrame.code}) • A3
+                    </p>
+                    <p className="text-[#6E6962]">
+                      50mm Archival Cream Mat • Anti-Glare Acrylic
+                    </p>
                   </div>
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
-                    300+ DPI Ready
-                  </span>
+                  <Link
+                    href={`/studio?frame=${heroFrame.slug}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700 hover:bg-emerald-100"
+                  >
+                    <Sparkles className="h-3 w-3" /> Try This Frame
+                  </Link>
                 </div>
               </div>
             </div>
@@ -93,17 +120,17 @@ export default function HomePage() {
                 {
                   icon: Upload,
                   title: "1. Upload Your Photo",
-                  desc: "Drag & drop from your phone or computer. We check print sharpness automatically.",
+                  desc: "Drag & drop from your phone or laptop. Our DPI meter checks print sharpness automatically.",
                 },
                 {
                   icon: Sliders,
-                  title: "2. Customize Your Frame",
-                  desc: "Preview your photo live in curated wood & metal mouldings, mats, and glazing.",
+                  title: "2. Preview Inside Real Frames",
+                  desc: "See your photo composited live inside our 33 real photographed wood, metal, and baroque frames.",
                 },
                 {
                   icon: Truck,
                   title: "3. We Handcraft & Deliver",
-                  desc: "Our vetted artisans craft, inspect, and ship your framed piece safely to your door.",
+                  desc: "Our vetted artisans craft, inspect at our Lekki Hub, and deliver ready to hang across Nigeria.",
                 },
               ].map((step) => (
                 <div key={step.title} className="flex items-start gap-4">
@@ -124,65 +151,69 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Curated Collections */}
+        {/* Featured Curated Frames (Real Optimized WebPs) */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-serif text-3xl font-semibold text-[#232629]">
-                Curated Collections
+                Featured Frame Mouldings
               </h2>
               <p className="mt-1 text-sm text-[#5C5852]">
-                Every moulding is personally vetted for corner precision, wood grain, and finish.
+                Ultra-fast WebP studio photography of our actual curated frames — order with your print or as an empty frame.
               </p>
             </div>
             <Link
               href="/gallery"
-              className="hidden items-center gap-1 text-sm font-semibold text-[#232629] hover:text-[#8C735B] sm:inline-flex"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#232629] hover:text-[#8C735B]"
             >
-              View All Frames <ArrowRight className="h-4 w-4" />
+              View All {activeProducts.length} Frames <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((product) => {
-              const lowestPrice = Math.min(...product.variants.map((v) => v.sellingPrice));
+              const lowestPrice = Math.min(
+                ...product.variants.map((v) => v.sellingPrice)
+              );
               return (
                 <div
                   key={product.id}
-                  className="group overflow-hidden rounded-2xl border border-[#DDD4C7] bg-white transition hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[#DDD4C7] bg-white transition hover:shadow-md"
                 >
                   <Link
                     href={`/gallery/${product.slug}`}
-                    className="block aspect-[4/3] overflow-hidden bg-[#EFEAE2] p-6"
+                    className="relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-[#EAE7DF] p-3"
                   >
-                    <div
-                      className="mx-auto flex h-full w-4/5 items-center justify-center bg-[#F5F1E8] p-3 shadow-md transition duration-300 group-hover:scale-[1.03]"
-                      style={{ border: `10px solid ${product.colourHex}` }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={product.images[0]}
-                        alt={product.name}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
+                    <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#5C5852] backdrop-blur">
+                      {product.code}
+                    </span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={product.images[0]}
+                      alt={product.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.03]"
+                    />
                   </Link>
-                  <div className="p-4">
-                    <h3 className="text-sm font-semibold text-[#232629]">
-                      {product.name}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[#6E6962]">
-                      {product.material} • {product.style}
-                    </p>
-                    <div className="mt-3 flex items-center justify-between">
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#232629]">
+                        {product.name}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[#6E6962]">
+                        {product.material} • {product.style}
+                      </p>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between border-t border-[#F2EDE4] pt-3">
                       <span className="text-sm font-semibold text-[#232629]">
                         From {formatNgn(lowestPrice)}
                       </span>
                       <Link
-                        href={`/gallery/${product.slug}`}
-                        className="text-xs font-medium text-[#8C735B] underline underline-offset-4 hover:text-[#232629]"
+                        href={`/studio?frame=${product.slug}`}
+                        className="text-xs font-semibold text-[#8C735B] underline underline-offset-4 hover:text-[#232629]"
                       >
-                        View Details
+                        Frame Photo
                       </Link>
                     </div>
                   </div>
@@ -196,7 +227,7 @@ export default function HomePage() {
         <section className="border-t border-[#DDD4C7] bg-white py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-              {CUSTOMER_REVIEWS.map((rev) => (
+              {reviews.slice(0, 3).map((rev) => (
                 <div
                   key={rev.id}
                   className="rounded-2xl border border-[#EFEAE2] bg-[#F9F7F3] p-6"

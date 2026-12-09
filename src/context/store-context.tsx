@@ -2,24 +2,37 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import type {
+  AuditLogEntry,
   CartItem,
+  CustomerReview,
+  DeliveryZone,
   FrameProduct,
+  FulfilmentRoute,
+  GlassOption,
   IssueRecord,
+  MatOption,
   OrderRecord,
   OrderStatus,
   PhotoAsset,
   SavedDesign,
+  StaffAccount,
   StoreSettings,
   Supplier,
   SupplierPaymentRecord,
   UserRole,
 } from "@/types";
 import {
+  CUSTOMER_REVIEWS,
   DEFAULT_STORE_SETTINGS,
+  DELIVERY_ZONES,
   FRAME_PRODUCTS,
+  GLASS_OPTIONS,
+  INITIAL_AUDIT_LOGS,
   INITIAL_ISSUES,
   INITIAL_ORDERS,
+  INITIAL_STAFF,
   INTERNAL_SUPPLIERS,
+  MAT_OPTIONS,
   SUPPLIER_PAYMENTS,
 } from "@/lib/mock-data";
 
@@ -37,6 +50,12 @@ interface StoreContextValue {
   logout: () => void;
   products: FrameProduct[];
   setProducts: React.Dispatch<React.SetStateAction<FrameProduct[]>>;
+  matOptions: MatOption[];
+  setMatOptions: React.Dispatch<React.SetStateAction<MatOption[]>>;
+  glassOptions: GlassOption[];
+  setGlassOptions: React.Dispatch<React.SetStateAction<GlassOption[]>>;
+  deliveryZones: DeliveryZone[];
+  setDeliveryZones: React.Dispatch<React.SetStateAction<DeliveryZone[]>>;
   settings: StoreSettings;
   updateSettings: (patch: Partial<StoreSettings>) => void;
   cart: CartItem[];
@@ -52,6 +71,15 @@ interface StoreContextValue {
   orders: OrderRecord[];
   addOrder: (order: OrderRecord) => void;
   updateOrderStatus: (orderId: string, status: OrderStatus, note?: string) => void;
+  updateOrderShipment: (
+    orderId: string,
+    patch: {
+      fulfilmentRoute?: FulfilmentRoute;
+      courier?: string;
+      trackingRef?: string;
+      proofOfDeliveryUrl?: string;
+    }
+  ) => void;
   assignOrderSupplier: (orderId: string, supplierId: string, supplierName: string) => void;
   markOrderDispatched: (orderId: string, expectedReadyAt?: string, notes?: string) => void;
   suppliers: Supplier[];
@@ -60,12 +88,19 @@ interface StoreContextValue {
   markSupplierPaymentPaid: (paymentId: string, reference: string) => void;
   issues: IssueRecord[];
   addIssue: (issue: IssueRecord) => void;
-  updateIssueStatus: (issueId: string, status: IssueRecord["status"]) => void;
+  updateIssueStatus: (issueId: string, status: IssueRecord["status"], refundAmountNgn?: number) => void;
+  reviews: CustomerReview[];
+  addReview: (review: CustomerReview) => void;
+  staffAccounts: StaffAccount[];
+  setStaffAccounts: React.Dispatch<React.SetStateAction<StaffAccount[]>>;
+  auditLogs: AuditLogEntry[];
+  logAudit: (action: string, entity: string, detail: string) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-const STORAGE_KEY = "frameyourpics_state_v1";
+// Bumped to v2 so browsers upgrade cleanly to all 33 real WebP frame products
+const STORAGE_KEY = "frameyourpics_state_v2";
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
@@ -77,6 +112,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     role: "admin",
   });
   const [products, setProducts] = useState<FrameProduct[]>(FRAME_PRODUCTS);
+  const [matOptions, setMatOptions] = useState<MatOption[]>(MAT_OPTIONS);
+  const [glassOptions, setGlassOptions] = useState<GlassOption[]>(GLASS_OPTIONS);
+  const [deliveryZones, setDeliveryZones] = useState<DeliveryZone[]>(DELIVERY_ZONES);
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [savedPhotos, setSavedPhotos] = useState<PhotoAsset[]>([]);
@@ -86,26 +124,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [supplierPayments, setSupplierPayments] =
     useState<SupplierPaymentRecord[]>(SUPPLIER_PAYMENTS);
   const [issues, setIssues] = useState<IssueRecord[]>(INITIAL_ISSUES);
+  const [reviews, setReviews] = useState<CustomerReview[]>(CUSTOMER_REVIEWS);
+  const [staffAccounts, setStaffAccounts] = useState<StaffAccount[]>(INITIAL_STAFF);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.products) && parsed.products.length >= 33) {
+          setProducts(parsed.products);
+        }
+        if (Array.isArray(parsed.matOptions)) setMatOptions(parsed.matOptions);
+        if (Array.isArray(parsed.glassOptions)) setGlassOptions(parsed.glassOptions);
+        if (Array.isArray(parsed.deliveryZones)) setDeliveryZones(parsed.deliveryZones);
         if (parsed.settings) setSettings(parsed.settings);
         if (Array.isArray(parsed.cart)) setCart(parsed.cart);
         if (Array.isArray(parsed.savedPhotos)) setSavedPhotos(parsed.savedPhotos);
         if (Array.isArray(parsed.savedDesigns)) setSavedDesigns(parsed.savedDesigns);
-        if (Array.isArray(parsed.orders) && parsed.orders.length > 0) {
-          setOrders(parsed.orders);
-        }
+        if (Array.isArray(parsed.orders) && parsed.orders.length > 0) setOrders(parsed.orders);
         if (Array.isArray(parsed.suppliers) && parsed.suppliers.length > 0) {
           setSuppliers(parsed.suppliers);
         }
-        if (Array.isArray(parsed.supplierPayments)) {
-          setSupplierPayments(parsed.supplierPayments);
-        }
+        if (Array.isArray(parsed.supplierPayments)) setSupplierPayments(parsed.supplierPayments);
         if (Array.isArray(parsed.issues)) setIssues(parsed.issues);
+        if (Array.isArray(parsed.reviews)) setReviews(parsed.reviews);
+        if (Array.isArray(parsed.staffAccounts)) setStaffAccounts(parsed.staffAccounts);
+        if (Array.isArray(parsed.auditLogs)) setAuditLogs(parsed.auditLogs);
       }
     } catch {
       // Ignore storage errors
@@ -120,6 +166,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          products,
+          matOptions,
+          glassOptions,
+          deliveryZones,
           settings,
           cart,
           savedPhotos,
@@ -128,13 +178,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           suppliers,
           supplierPayments,
           issues,
+          reviews,
+          staffAccounts,
+          auditLogs,
         })
       );
     } catch {
-      // Ignore quota errors (e.g., very large data URLs)
+      // Ignore quota errors
     }
   }, [
     hydrated,
+    products,
+    matOptions,
+    glassOptions,
+    deliveryZones,
     settings,
     cart,
     savedPhotos,
@@ -143,7 +200,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     suppliers,
     supplierPayments,
     issues,
+    reviews,
+    staffAccounts,
+    auditLogs,
   ]);
+
+  const logAudit = (action: string, entity: string, detail: string) => {
+    setAuditLogs((prev) => [
+      {
+        id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        actorName: user?.fullName || "System",
+        action,
+        entity,
+        detail,
+        createdAt: new Date().toISOString(),
+      },
+      ...prev,
+    ]);
+  };
 
   const loginDemo = (email: string, fullName: string, role: UserRole = "customer") => {
     setUser({
@@ -159,6 +233,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const updateSettings = (patch: Partial<StoreSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
+    logAudit("SETTINGS_UPDATED", "store_settings", `Updated settings: ${Object.keys(patch).join(", ")}`);
   };
 
   const addToCart = (design: SavedDesign, quantity = 1) => {
@@ -203,6 +278,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addOrder = (order: OrderRecord) => {
     setOrders((prev) => [order, ...prev]);
+    logAudit("ORDER_CREATED", `orders/${order.orderNumber}`, `Order ${order.orderNumber} placed by ${order.customerName}`);
   };
 
   const updateOrderStatus = (orderId: string, status: OrderStatus, note?: string) => {
@@ -236,6 +312,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         };
       })
     );
+    logAudit("ORDER_STATUS", `orders/${orderId}`, `Changed order status to ${status}`);
+  };
+
+  const updateOrderShipment = (
+    orderId: string,
+    patch: {
+      fulfilmentRoute?: FulfilmentRoute;
+      courier?: string;
+      trackingRef?: string;
+      proofOfDeliveryUrl?: string;
+    }
+  ) => {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, ...patch } : o))
+    );
+    logAudit(
+      "SHIPMENT_UPDATED",
+      `orders/${orderId}`,
+      `Updated shipment route/tracking (${patch.courier || ""} ${patch.trackingRef || ""})`
+    );
   };
 
   const assignOrderSupplier = (
@@ -246,6 +342,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setOrders((prev) =>
       prev.map((o) => (o.id === orderId ? { ...o, supplierId, supplierName } : o))
     );
+    logAudit("SUPPLIER_ASSIGNED", `orders/${orderId}`, `Assigned workshop: ${supplierName}`);
   };
 
   const markOrderDispatched = (
@@ -277,10 +374,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           : o
       )
     );
+    logAudit("ORDER_DISPATCHED", `orders/${orderId}`, `Dispatched order sheet to workshop`);
   };
 
   const addSupplier = (supplier: Supplier) => {
     setSuppliers((prev) => [supplier, ...prev]);
+    logAudit("SUPPLIER_ADDED", `suppliers/${supplier.id}`, `Added supplier ${supplier.name}`);
   };
 
   const markSupplierPaymentPaid = (paymentId: string, reference: string) => {
@@ -296,16 +395,35 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           : p
       )
     );
+    logAudit("SUPPLIER_PAID", `supplier_payments/${paymentId}`, `Settled payment ref ${reference}`);
   };
 
   const addIssue = (issue: IssueRecord) => {
     setIssues((prev) => [issue, ...prev]);
+    logAudit("ISSUE_REPORTED", `issues/${issue.id}`, `Issue reported on ${issue.orderNumber}`);
   };
 
-  const updateIssueStatus = (issueId: string, status: IssueRecord["status"]) => {
+  const updateIssueStatus = (
+    issueId: string,
+    status: IssueRecord["status"],
+    refundAmountNgn?: number
+  ) => {
     setIssues((prev) =>
-      prev.map((i) => (i.id === issueId ? { ...i, status } : i))
+      prev.map((i) =>
+        i.id === issueId
+          ? {
+              ...i,
+              status,
+              refundAmountNgn: refundAmountNgn ?? i.refundAmountNgn,
+            }
+          : i
+      )
     );
+    logAudit("ISSUE_UPDATED", `issues/${issueId}`, `Updated issue resolution to ${status}`);
+  };
+
+  const addReview = (review: CustomerReview) => {
+    setReviews((prev) => [review, ...prev]);
   };
 
   return (
@@ -316,6 +434,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         logout,
         products,
         setProducts,
+        matOptions,
+        setMatOptions,
+        glassOptions,
+        setGlassOptions,
+        deliveryZones,
+        setDeliveryZones,
         settings,
         updateSettings,
         cart,
@@ -331,6 +455,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         orders,
         addOrder,
         updateOrderStatus,
+        updateOrderShipment,
         assignOrderSupplier,
         markOrderDispatched,
         suppliers,
@@ -340,6 +465,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         issues,
         addIssue,
         updateIssueStatus,
+        reviews,
+        addReview,
+        staffAccounts,
+        setStaffAccounts,
+        auditLogs,
+        logAudit,
       }}
     >
       {children}

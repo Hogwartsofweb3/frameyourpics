@@ -15,10 +15,10 @@ import {
   ShieldCheck,
   AlertTriangle,
   Sparkles,
+  Layers,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { useStore } from "@/context/store-context";
-import { GLASS_OPTIONS, MAT_OPTIONS } from "@/lib/mock-data";
 import { calculateEffectiveDpi, cn, formatNgn } from "@/lib/utils";
 import type { FrameCanvasHandle } from "@/components/studio/frame-canvas";
 
@@ -27,7 +27,7 @@ const FrameCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[420px] w-full items-center justify-center rounded-xl bg-[#181A1D] text-xs text-white/60">
+      <div className="flex h-[380px] w-full items-center justify-center rounded-xl bg-[#181A1D] text-xs text-white/60">
         Initializing Virtual Frame Studio...
       </div>
     ),
@@ -52,45 +52,63 @@ const DEMO_PHOTOS = [
 function StudioInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { products, addToCart, addSavedPhoto, saveDesign } = useStore();
+  const {
+    products,
+    matOptions,
+    glassOptions,
+    settings,
+    addToCart,
+    addSavedPhoto,
+    saveDesign,
+  } = useStore();
   const canvasRef = useRef<FrameCanvasHandle>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const activeProducts = products.filter((p) => p.status === "active");
+  const availMats = matOptions.filter((m) => m.isAvailable);
+  const availGlass = glassOptions.filter((g) => g.isAvailable);
 
   const initialFrameSlug = searchParams.get("frame");
   const initialSize = searchParams.get("size");
 
   const defaultProduct =
-    products.find((p) => p.slug === initialFrameSlug) || products[1] || products[0];
+    activeProducts.find((p) => p.slug === initialFrameSlug) ||
+    activeProducts[3] ||
+    activeProducts[0];
   const defaultVariant =
     defaultProduct.variants.find((v) => v.sizeLabel === (initialSize || "A3")) ||
     defaultProduct.variants[0];
 
-  const [photoUrl, setPhotoUrl] = useState<string | null>(DEMO_PHOTOS[1].url);
-  const [photoFilename, setPhotoFilename] = useState<string>("mountain_lake_sample.jpg");
-  const [photoDims, setPhotoDims] = useState({ w: DEMO_PHOTOS[1].w, h: DEMO_PHOTOS[1].h });
+  const [photoUrl, setPhotoUrl] = useState<string | null>(DEMO_PHOTOS[0].url);
+  const [photoFilename, setPhotoFilename] = useState<string>("family_portrait_sample.jpg");
+  const [photoDims, setPhotoDims] = useState({ w: DEMO_PHOTOS[0].w, h: DEMO_PHOTOS[0].h });
   const [uploadStatus, setUploadStatus] = useState<string>("");
 
   const [productId, setProductId] = useState(defaultProduct.id);
   const [variantId, setVariantId] = useState(defaultVariant.id);
-  const [matId, setMatId] = useState(MAT_OPTIONS[1].id);
+  const [matId, setMatId] = useState(availMats[1]?.id || availMats[0]?.id || "mat-cream");
   const [matWidthMm, setMatWidthMm] = useState(50);
-  const [glassId, setGlassId] = useState(GLASS_OPTIONS[0].id);
+  const [glassId, setGlassId] = useState(availGlass[0]?.id || "glass-standard");
 
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [roomMode, setRoomMode] = useState(false);
+  const [photoRealMode, setPhotoRealMode] = useState(true);
+  const [mobileTab, setMobileTab] = useState<"frame" | "size" | "mat">("frame");
+  const [styleFilter, setStyleFilter] = useState<string>("All");
   const [savedToast, setSavedToast] = useState(false);
 
-  const product = products.find((p) => p.id === productId) || products[0];
+  const product =
+    activeProducts.find((p) => p.id === productId) || activeProducts[0];
   const variant =
-    product.variants.find((v) => v.id === variantId) ||
-    product.variants.find((v) => v.sizeLabel === "A3") ||
+    product.variants.find((v) => v.id === variantId && v.isAvailable) ||
+    product.variants.find((v) => v.sizeLabel === "A3" && v.isAvailable) ||
     product.variants[0];
-  const mat = MAT_OPTIONS.find((m) => m.id === matId) || MAT_OPTIONS[0];
-  const glass = GLASS_OPTIONS.find((g) => g.id === glassId) || GLASS_OPTIONS[0];
+  const mat = availMats.find((m) => m.id === matId) || availMats[0];
+  const glass = availGlass.find((g) => g.id === glassId) || availGlass[0];
 
-  const effectiveMatWidth = mat.id === "mat-none" ? 0 : matWidthMm;
+  const effectiveMatWidth = mat?.id === "mat-none" ? 0 : matWidthMm;
   const dpiInfo = calculateEffectiveDpi(
     photoDims.w,
     photoDims.h,
@@ -101,8 +119,15 @@ function StudioInner() {
 
   const unitPrice =
     variant.sellingPrice +
-    (effectiveMatWidth > 0 ? mat.sellingPrice : 0) +
-    glass.sellingPrice;
+    (effectiveMatWidth > 0 ? mat?.sellingPrice || 0 : 0) +
+    (glass?.sellingPrice || 0);
+
+  const blockedByLowDpi = settings.lowDpiBlockCheckout && dpiInfo.rating === "low";
+
+  const filteredFrames =
+    styleFilter === "All"
+      ? activeProducts
+      : activeProducts.filter((p) => p.style === styleFilter);
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -112,10 +137,9 @@ function StudioInner() {
       return;
     }
 
-    setUploadStatus("Preparing preview & checking resolution...");
+    setUploadStatus("Preparing preview & checking print DPI...");
     const objectUrl = URL.createObjectURL(file);
 
-    // Measure natural pixel dimensions for accurate DPI calculation
     const probe = new window.Image();
     probe.onload = () => {
       setPhotoDims({ w: probe.naturalWidth, h: probe.naturalHeight });
@@ -141,7 +165,6 @@ function StudioInner() {
     };
     probe.src = objectUrl;
 
-    // Request Cloudflare R2 presigned URL in the background when R2 is configured
     try {
       const res = await fetch("/api/storage/presign", {
         method: "POST",
@@ -165,7 +188,7 @@ function StudioInner() {
         }
       }
     } catch {
-      // Local preview still works seamlessly
+      // Local preview continues working seamlessly
     }
   }
 
@@ -179,7 +202,8 @@ function StudioInner() {
       photoHeightPx: photoDims.h,
       productId: product.id,
       productSlug: product.slug,
-      productName: product.name,
+      productName: `${product.name} (${product.code})`,
+      frameImageUrl: product.images[0],
       frameColorHex: product.colourHex,
       variantId: variant.id,
       sizeLabel: variant.sizeLabel,
@@ -207,6 +231,7 @@ function StudioInner() {
   }
 
   function handleAddToCart() {
+    if (blockedByLowDpi) return;
     const design = buildDesignSnapshot();
     saveDesign(design);
     addToCart(design, 1);
@@ -214,21 +239,21 @@ function StudioInner() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#141619] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F9F7F3] pb-20 text-[#232629] lg:bg-[#141619] lg:pb-0 lg:text-white">
       <Navbar />
 
       <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 lg:grid-cols-12">
-        {/* Left Dark Studio Canvas (Mockup #3) */}
-        <section className="flex flex-col justify-between bg-[#181A1D] p-4 sm:p-8 lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+        {/* Left / Top Interactive Canvas */}
+        <section className="flex flex-col justify-between bg-[#181A1D] p-3 text-white sm:p-6 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="inline-flex items-center gap-2 rounded-full bg-[#D97742] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#c56734]"
               >
                 <Upload className="h-3.5 w-3.5" />
-                Upload Your Photo
+                Upload Photo
               </button>
               <input
                 ref={fileInputRef}
@@ -252,28 +277,49 @@ function StudioInner() {
                   className="hidden rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] text-white/80 hover:bg-white/10 sm:inline-flex"
                 >
                   <Sparkles className="mr-1 h-3 w-3 text-amber-400" />
-                  Try: {sample.label}
+                  {sample.label}
                 </button>
               ))}
             </div>
 
-            {uploadStatus && (
-              <span className="text-[11px] text-white/65">{uploadStatus}</span>
-            )}
+            <div className="flex items-center gap-2">
+              {uploadStatus && (
+                <span className="hidden text-[11px] text-white/65 xl:inline">
+                  {uploadStatus}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setPhotoRealMode((v) => !v)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition",
+                  photoRealMode
+                    ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300"
+                    : "border-white/15 bg-white/5 text-white/75"
+                )}
+              >
+                <Layers className="h-3 w-3" />
+                {photoRealMode ? "Real Moulding Photo" : "Proportional mm View"}
+              </button>
+            </div>
           </div>
 
-          {/* Interactive Konva Canvas */}
-          <div className="my-4 flex flex-1 items-center justify-center">
+          {/* Konva Canvas */}
+          <div className="my-3 flex flex-1 items-center justify-center">
             <FrameCanvas
               ref={canvasRef}
               photoUrl={photoUrl}
+              frameImageUrl={product.images[0]}
+              aperture={product.aperture}
+              photoRealMode={photoRealMode}
               innerWidthMm={variant.innerWidthMm}
               innerHeightMm={variant.innerHeightMm}
               frameWidthMm={product.frameWidthMm}
               frameColorHex={product.colourHex}
               matWidthMm={effectiveMatWidth}
-              matColorHex={mat.colourHex}
-              isAntiGlare={glass.isAntiGlare}
+              matColorHex={mat?.colourHex || "#F5F1E8"}
+              matId={mat?.id || "mat-cream"}
+              isAntiGlare={Boolean(glass?.isAntiGlare)}
               roomMode={roomMode}
               zoom={zoom}
               rotation={rotation}
@@ -283,28 +329,28 @@ function StudioInner() {
             />
           </div>
 
-          {/* Bottom Studio Toolbar */}
-          <div className="mx-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#202327] px-3 py-2 text-xs">
+          {/* Canvas Action Bar */}
+          <div className="mx-auto flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-[#202327] px-2.5 py-2 text-xs">
             <button
               type="button"
               onClick={() => setRotation((r) => (r + 90) % 360)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-white/85 hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-white/85 hover:bg-white/10"
             >
               <RotateCw className="h-3.5 w-3.5" /> Rotate
             </button>
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(1, +(z - 0.15).toFixed(2)))}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-white/85 hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-white/85 hover:bg-white/10"
             >
-              <ZoomOut className="h-3.5 w-3.5" /> Zoom Out
+              <ZoomOut className="h-3.5 w-3.5" /> -
             </button>
             <button
               type="button"
               onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.15).toFixed(2)))}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-white/85 hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-white/85 hover:bg-white/10"
             >
-              <ZoomIn className="h-3.5 w-3.5" /> Zoom In
+              <ZoomIn className="h-3.5 w-3.5" /> +
             </button>
             <button
               type="button"
@@ -313,61 +359,107 @@ function StudioInner() {
                 setRotation(0);
                 setOffset({ x: 0, y: 0 });
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-white/85 hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-white/85 hover:bg-white/10"
             >
-              <Maximize2 className="h-3.5 w-3.5" /> Re-center
+              <Maximize2 className="h-3.5 w-3.5" /> Center
             </button>
             <button
               type="button"
               onClick={() => setRoomMode((v) => !v)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition",
+                "inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 transition",
                 roomMode
                   ? "bg-[#C7A47A] font-semibold text-[#181A1D]"
                   : "text-white/85 hover:bg-white/10"
               )}
             >
-              <Home className="h-3.5 w-3.5" /> {roomMode ? "Wall View: ON" : "Wall View"}
+              <Home className="h-3.5 w-3.5" /> {roomMode ? "Wall: ON" : "Wall"}
             </button>
           </div>
         </section>
 
-        {/* Right Dark Configurator Sidebar (Mockup #3) */}
-        <aside className="flex flex-col justify-between border-l border-white/10 bg-[#202327] p-6 lg:col-span-4">
-          <div className="space-y-6">
-            <div>
-              <h1 className="text-lg font-semibold text-white">Design Your Frame</h1>
+        {/* Right / Mobile Bottom-Sheet Configurator (Mockup #8 Light on Mobile, Dark on Desktop) */}
+        <aside className="flex flex-col justify-between bg-[#F9F7F3] p-5 text-[#232629] lg:col-span-4 lg:border-l lg:border-white/10 lg:bg-[#202327] lg:p-6 lg:text-white">
+          <div className="space-y-5">
+            {/* Mobile Bottom-Sheet Tab Switcher */}
+            <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#EFEAE2] p-1 lg:hidden">
+              {[
+                { key: "frame", label: `Frames (${activeProducts.length})` },
+                { key: "size", label: `Size (${variant.sizeLabel})` },
+                { key: "mat", label: "Mat & Glass" },
+              ].map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setMobileTab(t.key as typeof mobileTab)}
+                  className={cn(
+                    "rounded-lg py-2 text-xs font-semibold transition",
+                    mobileTab === t.key
+                      ? "bg-[#232629] text-white shadow-xs"
+                      : "text-[#5C5852]"
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="hidden lg:block">
+              <h1 className="text-lg font-semibold">
+                {product.name}{" "}
+                <span className="text-xs font-normal text-white/55">
+                  ({product.code})
+                </span>
+              </h1>
               <p className="text-xs text-white/55">
-                Drag photo directly inside the frame to adjust crop position.
+                Drag your photo inside the frame to adjust crop position.
               </p>
             </div>
 
-            {/* 1. Size */}
-            <div>
-              <label className="block text-xs font-semibold text-white/80">
+            {/* 1. Size Selector */}
+            <div className={cn(mobileTab !== "size" && "hidden lg:block")}>
+              <label className="block text-xs font-semibold lg:text-white/80">
                 1. Choose Your Size
               </label>
               <select
                 value={variant.id}
                 onChange={(e) => setVariantId(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/15 bg-[#181A1D] px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#D97742]"
+                className="mt-2 w-full rounded-xl border border-[#DDD4C7] bg-white px-3.5 py-2.5 text-xs text-[#232629] outline-none lg:border-white/15 lg:bg-[#181A1D] lg:text-white"
               >
-                {product.variants.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.sizeLabel} ({v.innerWidthMm} × {v.innerHeightMm} mm) —{" "}
-                    {formatNgn(v.sellingPrice)}
-                  </option>
-                ))}
+                {product.variants
+                  .filter((v) => v.isAvailable)
+                  .map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.sizeLabel} ({v.innerWidthMm} × {v.innerHeightMm} mm) —{" "}
+                      {formatNgn(v.sellingPrice)}
+                    </option>
+                  ))}
               </select>
             </div>
 
-            {/* 2. Frame Style Swatches */}
-            <div>
-              <label className="block text-xs font-semibold text-white/80">
-                2. Frame Style
-              </label>
-              <div className="mt-2.5 grid grid-cols-3 gap-2">
-                {products.map((p) => {
+            {/* 2. All 33 Real Frame Swatches */}
+            <div className={cn(mobileTab !== "frame" && "hidden lg:block")}>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold lg:text-white/80">
+                  2. Frame Moulding ({filteredFrames.length})
+                </label>
+                <select
+                  value={styleFilter}
+                  onChange={(e) => setStyleFilter(e.target.value)}
+                  className="rounded-lg border border-[#DDD4C7] bg-white px-2 py-1 text-[11px] text-[#232629] lg:border-white/15 lg:bg-[#181A1D] lg:text-white"
+                >
+                  <option value="All">All Styles</option>
+                  <option value="Classic">Classic</option>
+                  <option value="Contemporary">Contemporary</option>
+                  <option value="Minimalist">Minimalist</option>
+                  <option value="Ornate">Ornate Baroque</option>
+                  <option value="Gallery">Gallery</option>
+                  <option value="Panoramic">Panoramic</option>
+                </select>
+              </div>
+
+              <div className="mt-2.5 grid max-h-60 grid-cols-3 gap-2 overflow-y-auto pr-1">
+                {filteredFrames.map((p) => {
                   const active = p.id === product.id;
                   return (
                     <button
@@ -376,23 +468,28 @@ function StudioInner() {
                       onClick={() => {
                         setProductId(p.id);
                         const matching = p.variants.find(
-                          (v) => v.sizeLabel === variant.sizeLabel
+                          (v) => v.sizeLabel === variant.sizeLabel && v.isAvailable
                         );
-                        if (matching) setVariantId(matching.id);
+                        setVariantId(matching ? matching.id : p.variants[0].id);
                       }}
                       className={cn(
                         "rounded-xl border p-2 text-left transition",
                         active
-                          ? "border-[#D97742] bg-white/10"
-                          : "border-white/10 bg-[#181A1D] hover:border-white/25"
+                          ? "border-[#D97742] bg-[#EFEAE2] ring-1 ring-[#D97742] lg:bg-white/10"
+                          : "border-[#DDD4C7] bg-white hover:border-[#8C735B] lg:border-white/10 lg:bg-[#181A1D] lg:hover:border-white/25"
                       )}
                     >
-                      <div
-                        className="h-8 w-full rounded-md border border-white/15"
-                        style={{ backgroundColor: p.colourHex }}
-                      />
-                      <p className="mt-1.5 truncate text-[11px] font-medium text-white/90">
-                        {p.name.replace("The ", "")}
+                      <div className="flex h-14 w-full items-center justify-center overflow-hidden rounded-md bg-[#EAE7DF] p-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={p.images[0]}
+                          alt={p.name}
+                          loading="lazy"
+                          className="h-full w-auto object-contain"
+                        />
+                      </div>
+                      <p className="mt-1 truncate text-[10px] font-semibold lg:text-white/90">
+                        {p.code} • {p.name}
                       </p>
                     </button>
                   );
@@ -400,106 +497,111 @@ function StudioInner() {
               </div>
             </div>
 
-            {/* 3. Mat Board */}
-            <div>
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-white/80">
-                  3. Mat Board
-                </label>
-                <span className="text-xs text-[#D97742]">
-                  {effectiveMatWidth > 0 ? `${effectiveMatWidth} mm` : "No Mat"}
-                </span>
+            {/* 3 & 4. Mat Board & Glass */}
+            <div className={cn("space-y-4", mobileTab !== "mat" && "hidden lg:block")}>
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold lg:text-white/80">
+                    3. Mat Board
+                  </label>
+                  <span className="text-xs font-semibold text-[#D97742]">
+                    {effectiveMatWidth > 0 ? `${effectiveMatWidth} mm` : "No Mat"}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={80}
+                  step={10}
+                  value={effectiveMatWidth}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    setMatWidthMm(val);
+                    if (val === 0) setMatId("mat-none");
+                    else if (matId === "mat-none") setMatId("mat-cream");
+                  }}
+                  className="mt-2 w-full accent-[#D97742]"
+                />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {availMats.map((m) => {
+                    const active = m.id === mat?.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => {
+                          setMatId(m.id);
+                          if (m.id === "mat-none") setMatWidthMm(0);
+                          else if (matWidthMm === 0) setMatWidthMm(50);
+                        }}
+                        className={cn(
+                          "flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px]",
+                          active
+                            ? "border-[#D97742] bg-[#232629] text-white lg:bg-white/15"
+                            : "border-[#DDD4C7] bg-white text-[#232629] lg:border-white/10 lg:bg-[#181A1D] lg:text-white/75"
+                        )}
+                      >
+                        {m.id !== "mat-none" && (
+                          <span
+                            className="h-3 w-3 rounded-sm border border-black/20"
+                            style={{ backgroundColor: m.colourHex }}
+                          />
+                        )}
+                        {m.colourName}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <input
-                type="range"
-                min={0}
-                max={80}
-                step={10}
-                value={effectiveMatWidth}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setMatWidthMm(val);
-                  if (val === 0) setMatId("mat-none");
-                  else if (matId === "mat-none") setMatId("mat-cream");
-                }}
-                className="mt-2 w-full accent-[#D97742]"
-              />
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {MAT_OPTIONS.map((m) => {
-                  const active = m.id === mat.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => {
-                        setMatId(m.id);
-                        if (m.id === "mat-none") setMatWidthMm(0);
-                        else if (matWidthMm === 0) setMatWidthMm(50);
-                      }}
+
+              <div>
+                <label className="block text-xs font-semibold lg:text-white/80">
+                  4. Glass Type
+                </label>
+                <div className="mt-2 space-y-2">
+                  {availGlass.map((g) => (
+                    <label
+                      key={g.id}
                       className={cn(
-                        "flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px]",
-                        active
-                          ? "border-[#D97742] bg-white/15 text-white"
-                          : "border-white/10 bg-[#181A1D] text-white/75"
+                        "flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-xs",
+                        glass?.id === g.id
+                          ? "border-[#D97742] bg-[#EFEAE2] lg:bg-white/10 lg:text-white"
+                          : "border-[#DDD4C7] bg-white lg:border-white/10 lg:bg-[#181A1D] lg:text-white/75"
                       )}
                     >
-                      {m.id !== "mat-none" && (
-                        <span
-                          className="h-3 w-3 rounded-sm border border-white/30"
-                          style={{ backgroundColor: m.colourHex }}
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="studio-glass"
+                          checked={glass?.id === g.id}
+                          onChange={() => setGlassId(g.id)}
+                          className="accent-[#D97742]"
                         />
-                      )}
-                      {m.colourName}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 4. Glass Type */}
-            <div>
-              <label className="block text-xs font-semibold text-white/80">
-                4. Glass Type
-              </label>
-              <div className="mt-2 space-y-2">
-                {GLASS_OPTIONS.map((g) => (
-                  <label
-                    key={g.id}
-                    className={cn(
-                      "flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2.5 text-xs",
-                      glass.id === g.id
-                        ? "border-[#D97742] bg-white/10 text-white"
-                        : "border-white/10 bg-[#181A1D] text-white/75"
-                    )}
-                  >
-                    <span className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="studio-glass"
-                        checked={glass.id === g.id}
-                        onChange={() => setGlassId(g.id)}
-                        className="accent-[#D97742]"
-                      />
-                      {g.name}
-                    </span>
-                    <span className="text-[11px] text-white/60">
-                      {g.sellingPrice > 0 ? `+${formatNgn(g.sellingPrice)}` : "Included"}
-                    </span>
-                  </label>
-                ))}
+                        {g.name}
+                      </span>
+                      <span className="text-[11px] opacity-75">
+                        {g.sellingPrice > 0 ? `+${formatNgn(g.sellingPrice)}` : "Included"}
+                      </span>
+                    </label>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
 
-          {/* DPI Quality Meter + Checkout Summary */}
-          <div className="mt-6 border-t border-white/10 pt-5">
+          {/* DPI Meter + Desktop Checkout Footer */}
+          <div className="mt-5 border-t border-[#DDD4C7] pt-4 lg:border-white/10">
             <div
               className={cn(
-                "flex items-start gap-2 rounded-xl px-3 py-2.5 text-xs",
-                dpiInfo.rating === "excellent" && "bg-emerald-500/15 text-emerald-300",
-                dpiInfo.rating === "good" && "bg-teal-500/15 text-teal-300",
-                dpiInfo.rating === "fair" && "bg-amber-500/15 text-amber-300",
-                dpiInfo.rating === "low" && "bg-red-500/15 text-red-300"
+                "flex items-start gap-2 rounded-xl px-3 py-2 text-xs",
+                dpiInfo.rating === "excellent" &&
+                  "bg-emerald-600/15 text-emerald-800 lg:text-emerald-300",
+                dpiInfo.rating === "good" &&
+                  "bg-teal-600/15 text-teal-800 lg:text-teal-300",
+                dpiInfo.rating === "fair" &&
+                  "bg-amber-500/15 text-amber-800 lg:text-amber-300",
+                dpiInfo.rating === "low" &&
+                  "bg-red-500/15 text-red-800 lg:text-red-300"
               )}
             >
               {dpiInfo.rating === "low" ? (
@@ -513,15 +615,17 @@ function StudioInner() {
               </div>
             </div>
 
-            <div className="mt-4 flex items-end justify-between">
+            <div className="mt-4 hidden items-end justify-between lg:flex">
               <div>
-                <p className="text-[11px] text-white/55">Estimated Delivery: 3–5 business days</p>
+                <p className="text-[11px] text-white/55">
+                  Ready in {product.leadTimeDays}–{product.leadTimeDays + 2} days
+                </p>
                 <p className="text-xs text-white/75">Total Frame &amp; Print</p>
               </div>
               <p className="text-2xl font-bold text-white">{formatNgn(unitPrice)}</p>
             </div>
 
-            <div className="mt-4 flex gap-2">
+            <div className="mt-4 hidden gap-2 lg:flex">
               <button
                 type="button"
                 onClick={handleSaveDesign}
@@ -532,15 +636,44 @@ function StudioInner() {
               </button>
               <button
                 type="button"
+                disabled={blockedByLowDpi}
                 onClick={handleAddToCart}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#D97742] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#c56734]"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#D97742] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#c56734] disabled:opacity-50"
               >
                 <ShoppingCart className="h-4 w-4" />
-                Add to Cart
+                {blockedByLowDpi ? "Resolution Too Low" : "Add to Cart"}
               </button>
             </div>
           </div>
         </aside>
+      </div>
+
+      {/* Mobile Sticky Bottom Checkout Bar (Mockup #8) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between border-t border-[#DDD4C7] bg-white px-4 py-3 shadow-lg lg:hidden">
+        <div>
+          <p className="text-[11px] text-[#6E6962]">
+            {product.code} • {variant.sizeLabel}
+          </p>
+          <p className="text-base font-bold text-[#232629]">{formatNgn(unitPrice)}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSaveDesign}
+            className="rounded-full border border-[#DDD4C7] px-3.5 py-2.5 text-xs font-semibold text-[#232629]"
+          >
+            {savedToast ? "Saved" : "Save"}
+          </button>
+          <button
+            type="button"
+            disabled={blockedByLowDpi}
+            onClick={handleAddToCart}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#232629] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-50"
+          >
+            <ShoppingCart className="h-3.5 w-3.5" />
+            Add to Cart
+          </button>
+        </div>
       </div>
     </div>
   );

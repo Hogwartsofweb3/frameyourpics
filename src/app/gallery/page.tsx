@@ -2,25 +2,43 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { SlidersHorizontal, Sparkles } from "lucide-react";
+import { Eye, Image as ImageIcon, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useStore } from "@/context/store-context";
-import { formatNgn } from "@/lib/utils";
+import { cn, formatNgn } from "@/lib/utils";
 
-const SIZES = ["5x7", "A5", "8x10", "A4", "11x14", "A3", "16x20", "A2"];
-const MATERIALS = ["Wood", "Metal", "PVC"];
-const STYLES = ["Classic", "Contemporary", "Minimalist", "Floating", "Gallery"];
-const COLOURS = ["Natural Oak", "Walnut", "Black", "Gold", "White"];
+const SIZES = ["5x7", "A5", "8x10", "A4", "11x14", "A3", "16x20", "A2", "10x24", "12x36"];
+const MATERIALS = ["Wood", "Metal", "Ornate Hardwood"];
+const STYLES = ["Classic", "Contemporary", "Minimalist", "Ornate", "Gallery", "Panoramic"];
+const COLOURS = [
+  "Black",
+  "White",
+  "Gold",
+  "Walnut",
+  "Mahogany",
+  "Bronze",
+  "Green",
+  "Natural Oak",
+  "Burgundy",
+  "Pewter",
+];
+
+const SAMPLE_ART_URL =
+  "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=75";
 
 export default function GalleryPage() {
   const { products } = useStore();
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]);
   const [selectedStyles, setSelectedStyles] = useState<string[]>([]);
   const [selectedColours, setSelectedColours] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState<number>(150000);
-  const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">("featured");
+  const [sortBy, setSortBy] = useState<"featured" | "code" | "price-asc" | "price-desc">(
+    "featured"
+  );
+  const [showSampleArt, setShowSampleArt] = useState(false);
 
   const toggle = (list: string[], setList: (v: string[]) => void, item: string) => {
     setList(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
@@ -29,6 +47,14 @@ export default function GalleryPage() {
   const filtered = useMemo(() => {
     const active = products.filter((p) => p.status === "active");
     const matches = active.filter((p) => {
+      if (
+        searchQuery &&
+        !p.name.toLowerCase().includes(searchQuery.toLowerCase()) &&
+        !p.code.toLowerCase().includes(searchQuery.toLowerCase()) &&
+        !p.colour.toLowerCase().includes(searchQuery.toLowerCase())
+      ) {
+        return false;
+      }
       const lowest = Math.min(...p.variants.map((v) => v.sellingPrice));
       if (lowest > maxPrice) return false;
       if (selectedMaterials.length && !selectedMaterials.includes(p.material)) return false;
@@ -36,13 +62,16 @@ export default function GalleryPage() {
       if (selectedColours.length && !selectedColours.includes(p.colour)) return false;
       if (
         selectedSizes.length &&
-        !p.variants.some((v) => selectedSizes.includes(v.sizeLabel))
+        !p.variants.some((v) => selectedSizes.includes(v.sizeLabel) && v.isAvailable)
       ) {
         return false;
       }
       return true;
     });
 
+    if (sortBy === "code") {
+      return [...matches].sort((a, b) => a.code.localeCompare(b.code));
+    }
     if (sortBy === "price-asc") {
       return [...matches].sort(
         (a, b) =>
@@ -57,31 +86,73 @@ export default function GalleryPage() {
           Math.min(...a.variants.map((v) => v.sellingPrice))
       );
     }
-    return matches;
-  }, [products, selectedSizes, selectedMaterials, selectedStyles, selectedColours, maxPrice, sortBy]);
+    return [...matches].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+  }, [
+    products,
+    searchQuery,
+    selectedSizes,
+    selectedMaterials,
+    selectedStyles,
+    selectedColours,
+    maxPrice,
+    sortBy,
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F9F7F3]">
       <Navbar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#DDD4C7] pb-6 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#DDD4C7] pb-6 lg:flex-row lg:items-end">
           <div>
             <h1 className="font-serif text-3xl font-semibold text-[#232629] sm:text-4xl">
-              Curated Collection
+              Curated Frame Gallery ({filtered.length})
             </h1>
             <p className="mt-1 text-sm text-[#5C5852]">
-              Hand-vetted frames available as custom framed prints or empty frames.
+              Browse all 33 real artisan mouldings — order custom-printed with your photo or as an empty frame.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E6962]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search name or FYP-01..."
+                className="rounded-xl border border-[#DDD4C7] bg-white py-2 pl-9 pr-3 text-xs outline-none focus:border-[#232629]"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowSampleArt((v) => !v)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition",
+                showSampleArt
+                  ? "border-[#232629] bg-[#232629] text-white"
+                  : "border-[#DDD4C7] bg-white text-[#232629] hover:bg-[#EFEAE2]"
+              )}
+            >
+              {showSampleArt ? (
+                <>
+                  <Eye className="h-3.5 w-3.5" /> Empty Frame View
+                </>
+              ) : (
+                <>
+                  <ImageIcon className="h-3.5 w-3.5 text-[#8C735B]" /> Preview Sample Art
+                </>
+              )}
+            </button>
+
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="rounded-xl border border-[#DDD4C7] bg-white px-3.5 py-2 text-sm text-[#232629] outline-none"
+              className="rounded-xl border border-[#DDD4C7] bg-white px-3.5 py-2 text-xs font-medium text-[#232629] outline-none"
             >
-              <option value="featured">Featured</option>
+              <option value="featured">Featured First</option>
+              <option value="code">Catalog Code (FYP-01 → 33)</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
             </select>
@@ -89,7 +160,7 @@ export default function GalleryPage() {
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left Filter Sidebar (Mockup #2) */}
+          {/* Left Filter Sidebar */}
           <aside className="space-y-6 lg:col-span-3">
             <div className="rounded-2xl border border-[#DDD4C7] bg-white p-5">
               <div className="flex items-center justify-between">
@@ -100,6 +171,7 @@ export default function GalleryPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    setSearchQuery("");
                     setSelectedSizes([]);
                     setSelectedMaterials([]);
                     setSelectedStyles([]);
@@ -112,24 +184,24 @@ export default function GalleryPage() {
                 </button>
               </div>
 
-              {/* Size */}
+              {/* Style */}
               <div className="mt-5 border-t border-[#EFEAE2] pt-4">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6E6962]">
-                  Size
+                  Style
                 </h3>
-                <div className="mt-2.5 grid grid-cols-2 gap-2">
-                  {SIZES.map((s) => (
+                <div className="mt-2.5 space-y-2">
+                  {STYLES.map((st) => (
                     <label
-                      key={s}
+                      key={st}
                       className="flex cursor-pointer items-center gap-2 text-xs text-[#4A4D50]"
                     >
                       <input
                         type="checkbox"
-                        checked={selectedSizes.includes(s)}
-                        onChange={() => toggle(selectedSizes, setSelectedSizes, s)}
+                        checked={selectedStyles.includes(st)}
+                        onChange={() => toggle(selectedStyles, setSelectedStyles, st)}
                         className="rounded border-[#CFC5B6] accent-[#232629]"
                       />
-                      {s}
+                      {st}
                     </label>
                   ))}
                 </div>
@@ -158,39 +230,16 @@ export default function GalleryPage() {
                 </div>
               </div>
 
-              {/* Style */}
-              <div className="mt-5 border-t border-[#EFEAE2] pt-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6E6962]">
-                  Style
-                </h3>
-                <div className="mt-2.5 space-y-2">
-                  {STYLES.map((st) => (
-                    <label
-                      key={st}
-                      className="flex cursor-pointer items-center gap-2 text-xs text-[#4A4D50]"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selectedStyles.includes(st)}
-                        onChange={() => toggle(selectedStyles, setSelectedStyles, st)}
-                        className="rounded border-[#CFC5B6] accent-[#232629]"
-                      />
-                      {st}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
               {/* Colour */}
               <div className="mt-5 border-t border-[#EFEAE2] pt-4">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6E6962]">
-                  Colour
+                  Colour &amp; Finish
                 </h3>
-                <div className="mt-2.5 space-y-2">
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
                   {COLOURS.map((c) => (
                     <label
                       key={c}
-                      className="flex cursor-pointer items-center gap-2 text-xs text-[#4A4D50]"
+                      className="flex cursor-pointer items-center gap-1.5 text-xs text-[#4A4D50]"
                     >
                       <input
                         type="checkbox"
@@ -198,7 +247,30 @@ export default function GalleryPage() {
                         onChange={() => toggle(selectedColours, setSelectedColours, c)}
                         className="rounded border-[#CFC5B6] accent-[#232629]"
                       />
-                      {c}
+                      <span className="truncate">{c}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Size */}
+              <div className="mt-5 border-t border-[#EFEAE2] pt-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6E6962]">
+                  Size
+                </h3>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  {SIZES.map((s) => (
+                    <label
+                      key={s}
+                      className="flex cursor-pointer items-center gap-2 text-xs text-[#4A4D50]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedSizes.includes(s)}
+                        onChange={() => toggle(selectedSizes, setSelectedSizes, s)}
+                        className="rounded border-[#CFC5B6] accent-[#232629]"
+                      />
+                      {s}
                     </label>
                   ))}
                 </div>
@@ -227,58 +299,92 @@ export default function GalleryPage() {
             </div>
           </aside>
 
-          {/* Product Grid */}
+          {/* 33-Frame Product Grid */}
           <div className="lg:col-span-9">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((product) => {
-                const lowest = Math.min(...product.variants.map((v) => v.sellingPrice));
+                const availVariants = product.variants.filter((v) => v.isAvailable);
+                const lowest = Math.min(
+                  ...(availVariants.length ? availVariants : product.variants).map(
+                    (v) => v.sellingPrice
+                  )
+                );
+                const ap = product.aperture;
+
                 return (
                   <div
                     key={product.id}
-                    className="group overflow-hidden rounded-2xl border border-[#DDD4C7] bg-white transition hover:shadow-md"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#DDD4C7] bg-white transition hover:shadow-md"
                   >
-                    <div className="relative aspect-square overflow-hidden bg-[#EFEAE2] p-7">
-                      <Link href={`/gallery/${product.slug}`} className="block h-full w-full">
-                        <div
-                          className="mx-auto flex h-full w-4/5 items-center justify-center bg-[#F5F1E8] p-3 shadow-lg transition duration-300 group-hover:scale-[1.03]"
-                          style={{ border: `11px solid ${product.colourHex}` }}
-                        >
+                    <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-[#EAE7DF] p-3">
+                      <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#5C5852] shadow-xs backdrop-blur">
+                        {product.code}
+                      </span>
+
+                      <Link
+                        href={`/gallery/${product.slug}`}
+                        className="relative flex h-full w-full items-center justify-center"
+                      >
+                        <div className="relative inline-block max-h-full max-w-full">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={product.images[0]}
                             alt={product.name}
-                            className="h-full w-full object-cover"
+                            loading="lazy"
+                            decoding="async"
+                            className="block max-h-[300px] w-auto object-contain transition duration-300 group-hover:scale-[1.02]"
                           />
+                          {showSampleArt && ap && (
+                            <div
+                              className="pointer-events-none absolute overflow-hidden shadow-inner"
+                              style={{
+                                left: `${ap.x * 100}%`,
+                                top: `${ap.y * 100}%`,
+                                width: `${ap.w * 100}%`,
+                                height: `${ap.h * 100}%`,
+                              }}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={SAMPLE_ART_URL}
+                                alt=""
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                          )}
                         </div>
                       </Link>
 
                       <Link
                         href={`/studio?frame=${product.slug}`}
-                        className="absolute bottom-4 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-[#232629]/90 px-4 py-1.5 text-xs font-medium text-white opacity-0 shadow-md transition group-hover:opacity-100"
+                        className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-[#232629]/95 px-4 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition group-hover:opacity-100"
                       >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        Customize
+                        <Sparkles className="h-3.5 w-3.5 text-[#D97742]" />
+                        Frame Your Photo
                       </Link>
                     </div>
 
-                    <div className="p-4">
-                      <Link href={`/gallery/${product.slug}`}>
-                        <h3 className="text-sm font-semibold text-[#232629] hover:text-[#8C735B]">
-                          {product.name}
-                        </h3>
-                      </Link>
-                      <p className="mt-0.5 text-xs text-[#6E6962]">
-                        {product.material} • {product.style} • {product.variants.length} sizes
-                      </p>
-                      <div className="mt-3 flex items-center justify-between">
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <Link href={`/gallery/${product.slug}`}>
+                          <h3 className="text-sm font-semibold text-[#232629] hover:text-[#8C735B]">
+                            {product.name}
+                          </h3>
+                        </Link>
+                        <p className="mt-0.5 text-xs text-[#6E6962]">
+                          {product.material} • {product.style} • {product.colour}
+                        </p>
+                      </div>
+                      <div className="mt-3 flex items-center justify-between border-t border-[#F2EDE4] pt-3">
                         <span className="text-sm font-semibold text-[#232629]">
                           From {formatNgn(lowest)}
                         </span>
                         <Link
-                          href={`/studio?frame=${product.slug}`}
-                          className="text-xs font-medium text-[#232629] underline underline-offset-4"
+                          href={`/gallery/${product.slug}`}
+                          className="text-xs font-medium text-[#232629] underline underline-offset-4 hover:text-[#8C735B]"
                         >
-                          Frame Photo
+                          Details &amp; Sizes
                         </Link>
                       </div>
                     </div>
@@ -293,7 +399,7 @@ export default function GalleryPage() {
                   No frames match your current filter selection.
                 </p>
                 <p className="mt-1 text-xs text-[#6E6962]">
-                  Try expanding your price range or clearing a material/colour filter.
+                  Try clearing a style/colour filter or expanding your max price.
                 </p>
               </div>
             )}

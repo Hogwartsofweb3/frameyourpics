@@ -3,38 +3,62 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, ImagePlus, ShoppingBag, Truck, ShieldCheck, Star } from "lucide-react";
+import {
+  Check,
+  Eye,
+  ImagePlus,
+  ShoppingBag,
+  Truck,
+  ShieldCheck,
+  Star,
+  ZoomIn,
+} from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useStore } from "@/context/store-context";
-import { CUSTOMER_REVIEWS, GLASS_OPTIONS, MAT_OPTIONS } from "@/lib/mock-data";
 import { cn, formatNgn } from "@/lib/utils";
+
+const SAMPLE_PORTRAIT =
+  "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=800&q=80";
 
 export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
-  const { products, addToCart } = useStore();
+  const { products, matOptions, glassOptions, reviews, addToCart } = useStore();
 
-  const product =
-    products.find((p) => p.slug === params.slug) || products[0];
+  const product = products.find((p) => p.slug === params.slug) || products[0];
+  const availMats = matOptions.filter((m) => m.isAvailable);
+  const availGlass = glassOptions.filter((g) => g.isAvailable);
 
   const [selectedVariantId, setSelectedVariantId] = useState(
     product.variants.find((v) => v.sizeLabel === "A3")?.id || product.variants[0].id
   );
-  const [selectedMatId, setSelectedMatId] = useState(MAT_OPTIONS[1].id);
-  const [selectedGlassId, setSelectedGlassId] = useState(GLASS_OPTIONS[0].id);
+  const [selectedMatId, setSelectedMatId] = useState(
+    availMats[1]?.id || availMats[0]?.id || "mat-none"
+  );
+  const [selectedGlassId, setSelectedGlassId] = useState(
+    availGlass[0]?.id || "glass-standard"
+  );
+  const [viewMode, setViewMode] = useState<"empty" | "sample" | "corner">("empty");
   const [addedEmpty, setAddedEmpty] = useState(false);
 
   const variant =
     product.variants.find((v) => v.id === selectedVariantId) || product.variants[0];
-  const mat = MAT_OPTIONS.find((m) => m.id === selectedMatId) || MAT_OPTIONS[0];
-  const glass = GLASS_OPTIONS.find((g) => g.id === selectedGlassId) || GLASS_OPTIONS[0];
+  const mat = availMats.find((m) => m.id === selectedMatId) || availMats[0];
+  const glass = availGlass.find((g) => g.id === selectedGlassId) || availGlass[0];
 
-  const framedPrice = variant.sellingPrice + mat.sellingPrice + glass.sellingPrice;
-  const emptyPrice = variant.emptyFramePrice + mat.sellingPrice + glass.sellingPrice;
+  const framedPrice =
+    variant.sellingPrice + (mat?.sellingPrice || 0) + (glass?.sellingPrice || 0);
+  const emptyPrice =
+    variant.emptyFramePrice + (mat?.sellingPrice || 0) + (glass?.sellingPrice || 0);
 
-  const outerW = Math.round(variant.innerWidthMm + mat.widthMm * 2 + product.frameWidthMm * 2);
-  const outerH = Math.round(variant.innerHeightMm + mat.widthMm * 2 + product.frameWidthMm * 2);
+  const matW = mat?.widthMm || 0;
+  const outerW = Math.round(variant.innerWidthMm + matW * 2 + product.frameWidthMm * 2);
+  const outerH = Math.round(variant.innerHeightMm + matW * 2 + product.frameWidthMm * 2);
+  const ap = product.aperture;
+
+  const productReviews = reviews.filter((r) => r.productId === product.id);
+  const displayedReviews = productReviews.length > 0 ? productReviews : reviews.slice(0, 3);
 
   function handleAddEmptyFrame() {
     addToCart({
@@ -45,18 +69,19 @@ export default function ProductDetailPage() {
       photoHeightPx: 0,
       productId: product.id,
       productSlug: product.slug,
-      productName: `${product.name} (Empty Frame)`,
+      productName: `${product.name} (${product.code} • Empty Frame)`,
+      frameImageUrl: product.images[0],
       frameColorHex: product.colourHex,
       variantId: variant.id,
       sizeLabel: variant.sizeLabel,
       innerWidthMm: variant.innerWidthMm,
       innerHeightMm: variant.innerHeightMm,
-      matId: mat.id,
-      matName: mat.name,
-      matColorHex: mat.colourHex,
-      matWidthMm: mat.widthMm,
-      glassId: glass.id,
-      glassName: glass.name,
+      matId: mat?.id || null,
+      matName: mat?.name || "No Mat",
+      matColorHex: mat?.colourHex || "#FFFFFF",
+      matWidthMm: matW,
+      glassId: glass?.id || "glass-standard",
+      glassName: glass?.name || "Standard Clear Glass",
       isEmptyFrame: true,
       crop: { x: 0, y: 0, scale: 1, rotation: 0 },
       effectiveDpi: null,
@@ -64,7 +89,7 @@ export default function ProductDetailPage() {
       createdAt: new Date().toISOString(),
     });
     setAddedEmpty(true);
-    setTimeout(() => router.push("/cart"), 500);
+    setTimeout(() => router.push("/cart"), 450);
   }
 
   return (
@@ -72,7 +97,6 @@ export default function ProductDetailPage() {
       <Navbar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Breadcrumb */}
         <nav className="text-xs text-[#6E6962]">
           <Link href="/" className="hover:text-[#232629]">
             Home
@@ -85,51 +109,100 @@ export default function ProductDetailPage() {
         </nav>
 
         <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Left Visual Column */}
+          {/* Left Real Frame Showcase */}
           <div className="lg:col-span-6">
-            <div className="flex aspect-[4/3] items-center justify-center rounded-3xl border border-[#DDD4C7] bg-[#EFEAE2] p-10">
-              <div
-                className="flex h-full w-4/5 items-center justify-center shadow-2xl transition-all"
-                style={{
-                  border: `16px solid ${product.colourHex}`,
-                  backgroundColor: mat.widthMm > 0 ? mat.colourHex : "#F5F1E8",
-                  padding: mat.widthMm > 0 ? "22px" : "0px",
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={product.images[0]}
-                  alt={product.name}
-                  className="h-full w-full object-cover shadow-inner"
-                />
-              </div>
+            <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-3xl border border-[#DDD4C7] bg-[#EAE7DF] p-6 sm:p-10">
+              <span className="absolute left-4 top-4 z-10 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#232629] backdrop-blur">
+                {product.code}
+              </span>
+
+              {viewMode === "corner" ? (
+                <div className="h-[380px] w-full overflow-hidden rounded-2xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={product.images[0]}
+                    alt={`${product.name} corner detail`}
+                    className="h-full w-full origin-top-left scale-[2.1] object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="relative inline-block max-w-[360px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={product.images[0]}
+                    alt={product.name}
+                    className="block max-h-[440px] w-auto object-contain"
+                  />
+                  {viewMode === "sample" && ap && (
+                    <div
+                      className="absolute overflow-hidden shadow-inner"
+                      style={{
+                        left: `${ap.x * 100}%`,
+                        top: `${ap.y * 100}%`,
+                        width: `${ap.w * 100}%`,
+                        height: `${ap.h * 100}%`,
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={SAMPLE_PORTRAIT}
+                        alt="Sample framed portrait"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              {[
-                { label: "Mitred Corner Detail", hex: product.colourHex },
-                { label: "Archival Mat Bevel", hex: "#EFEAE2" },
-                { label: "Living Room Scale", hex: "#E2D9CC" },
-              ].map((thumb) => (
-                <div
-                  key={thumb.label}
-                  className="flex h-24 flex-col items-center justify-center rounded-xl border border-[#DDD4C7] bg-white p-2 text-center"
-                >
-                  <span
-                    className="h-8 w-8 rounded-md border border-black/10"
-                    style={{ backgroundColor: thumb.hex }}
-                  />
-                  <span className="mt-1.5 text-[11px] font-medium text-[#5C5852]">
-                    {thumb.label}
-                  </span>
-                </div>
-              ))}
+            {/* Interactive View Switcher */}
+            <div className="mt-3 grid grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setViewMode("empty")}
+                className={cn(
+                  "flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition",
+                  viewMode === "empty"
+                    ? "border-[#232629] bg-[#232629] text-white"
+                    : "border-[#DDD4C7] bg-white text-[#232629] hover:bg-[#EFEAE2]"
+                )}
+              >
+                <Eye className="h-3.5 w-3.5" /> Empty Frame
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("sample")}
+                className={cn(
+                  "flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition",
+                  viewMode === "sample"
+                    ? "border-[#232629] bg-[#232629] text-white"
+                    : "border-[#DDD4C7] bg-white text-[#232629] hover:bg-[#EFEAE2]"
+                )}
+              >
+                <ImagePlus className="h-3.5 w-3.5" /> Sample Art
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("corner")}
+                className={cn(
+                  "flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition",
+                  viewMode === "corner"
+                    ? "border-[#232629] bg-[#232629] text-white"
+                    : "border-[#DDD4C7] bg-white text-[#232629] hover:bg-[#EFEAE2]"
+                )}
+              >
+                <ZoomIn className="h-3.5 w-3.5" /> Corner Zoom
+              </button>
             </div>
           </div>
 
-          {/* Right Config Column (Mockup #5) */}
+          {/* Right Config Column */}
           <div className="lg:col-span-6">
-            <h1 className="font-serif text-3xl font-semibold text-[#232629] sm:text-4xl">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8C735B]">
+              <span>{product.material}</span> • <span>{product.style}</span> •{" "}
+              <span>{product.colour}</span>
+            </div>
+            <h1 className="mt-1 font-serif text-3xl font-semibold text-[#232629] sm:text-4xl">
               {product.name}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#5C5852]">
@@ -141,7 +214,7 @@ export default function ProductDetailPage() {
                 {formatNgn(framedPrice)}
               </span>
               <span className="rounded-full bg-[#EFEAE2] px-3 py-1 text-xs font-medium text-[#5C5852]">
-                In Stock / Handcrafted to Order
+                Framed Print Price • Empty Frame: {formatNgn(emptyPrice)}
               </span>
             </div>
 
@@ -151,36 +224,38 @@ export default function ProductDetailPage() {
                 Dimensions (Choose Size)
               </h2>
               <div className="mt-2.5 grid grid-cols-4 gap-2">
-                {product.variants.map((v) => {
-                  const active = v.id === variant.id;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => setSelectedVariantId(v.id)}
-                      className={cn(
-                        "rounded-xl border px-2 py-2.5 text-center transition",
-                        active
-                          ? "border-[#232629] bg-[#232629] text-white"
-                          : "border-[#DDD4C7] bg-white text-[#232629] hover:bg-[#EFEAE2]"
-                      )}
-                    >
-                      <div className="text-xs font-semibold">{v.sizeLabel}</div>
-                      <div
+                {product.variants
+                  .filter((v) => v.isAvailable)
+                  .map((v) => {
+                    const active = v.id === variant.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => setSelectedVariantId(v.id)}
                         className={cn(
-                          "mt-0.5 text-[10px]",
-                          active ? "text-white/80" : "text-[#6E6962]"
+                          "rounded-xl border px-2 py-2.5 text-center transition",
+                          active
+                            ? "border-[#232629] bg-[#232629] text-white"
+                            : "border-[#DDD4C7] bg-white text-[#232629] hover:bg-[#EFEAE2]"
                         )}
                       >
-                        {formatNgn(v.sellingPrice)}
-                      </div>
-                    </button>
-                  );
-                })}
+                        <div className="text-xs font-semibold">{v.sizeLabel}</div>
+                        <div
+                          className={cn(
+                            "mt-0.5 text-[10px]",
+                            active ? "text-white/80" : "text-[#6E6962]"
+                          )}
+                        >
+                          {formatNgn(v.sellingPrice)}
+                        </div>
+                      </button>
+                    );
+                  })}
               </div>
               <p className="mt-2 text-xs text-[#6E6962]">
-                Art size: {variant.innerWidthMm} × {variant.innerHeightMm} mm | Outer size:{" "}
-                {outerW} × {outerH} mm {mat.widthMm > 0 ? "with mat" : "without mat"}
+                Art size: {variant.innerWidthMm} × {variant.innerHeightMm} mm | Est. outer:{" "}
+                {outerW} × {outerH} mm ({product.frameWidthMm}mm moulding)
               </p>
             </div>
 
@@ -191,7 +266,7 @@ export default function ProductDetailPage() {
                   Mat Option
                 </h2>
                 <div className="mt-2 space-y-2">
-                  {MAT_OPTIONS.slice(0, 3).map((m) => (
+                  {availMats.slice(0, 4).map((m) => (
                     <label
                       key={m.id}
                       className="flex cursor-pointer items-center justify-between rounded-xl border border-[#DDD4C7] bg-white px-3 py-2 text-xs"
@@ -219,7 +294,7 @@ export default function ProductDetailPage() {
                   Glass Option
                 </h2>
                 <div className="mt-2 space-y-2">
-                  {GLASS_OPTIONS.map((g) => (
+                  {availGlass.map((g) => (
                     <label
                       key={g.id}
                       className="flex cursor-pointer items-center justify-between rounded-xl border border-[#DDD4C7] bg-white px-3 py-2 text-xs"
@@ -243,7 +318,7 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Dual CTA: Customize With Your Photo + Add Empty Frame */}
+            {/* Dual CTA */}
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
                 href={`/studio?frame=${product.slug}&size=${variant.sizeLabel}`}
@@ -291,7 +366,7 @@ export default function ProductDetailPage() {
             Verified Customer Reviews
           </h2>
           <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {CUSTOMER_REVIEWS.map((rev) => (
+            {displayedReviews.map((rev) => (
               <div key={rev.id} className="rounded-2xl border border-[#DDD4C7] bg-white p-5">
                 <div className="flex items-center gap-1 text-amber-500">
                   {Array.from({ length: rev.rating }).map((_, idx) => (

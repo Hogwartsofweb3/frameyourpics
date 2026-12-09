@@ -41,6 +41,23 @@ export default function SignupPage() {
     }
   }
 
+  async function handleGoogleSignUp() {
+    setError("");
+    if (isSupabaseConfigured()) {
+      const supabase = createSupabaseBrowserClient();
+      const { error: oauthErr } = await supabase!.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/studio`,
+        },
+      });
+      if (oauthErr) setError(oauthErr.message);
+      return;
+    }
+    loginDemo("google.user@frameyourpics.com", "Adaeze O.", "customer");
+    router.push("/studio");
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F9F7F3]">
       <Navbar />
@@ -59,7 +76,24 @@ export default function SignupPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <button
+            type="button"
+            onClick={handleGoogleSignUp}
+            className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-full border border-[#DDD4C7] bg-white py-2.5 text-xs font-semibold text-[#232629] transition hover:bg-[#F9F7F3]"
+          >
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#232629] text-[10px] font-bold text-white">
+              G
+            </span>
+            Sign up with Google
+          </button>
+
+          <div className="my-5 flex items-center gap-3 text-[11px] text-[#8C847B]">
+            <div className="h-px flex-1 bg-[#EFEAE2]" />
+            <span>or sign up with email</span>
+            <div className="h-px flex-1 bg-[#EFEAE2]" />
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-[#4A4D50]">
                 Full Name

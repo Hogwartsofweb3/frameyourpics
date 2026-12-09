@@ -3,6 +3,7 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Stage, Layer, Rect, Group, Image as KonvaImage, Line } from "react-konva";
 import type Konva from "konva";
+import type { FrameAperture } from "@/types";
 
 export interface FrameCanvasHandle {
   exportPreviewDataUrl: () => string | null;
@@ -10,12 +11,16 @@ export interface FrameCanvasHandle {
 
 interface FrameCanvasProps {
   photoUrl: string | null;
+  frameImageUrl?: string;
+  aperture?: FrameAperture;
+  photoRealMode: boolean;
   innerWidthMm: number;
   innerHeightMm: number;
   frameWidthMm: number;
   frameColorHex: string;
   matWidthMm: number;
   matColorHex: string;
+  matId: string;
   isAntiGlare: boolean;
   roomMode: boolean;
   zoom: number;
@@ -29,12 +34,16 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
   function FrameCanvas(
     {
       photoUrl,
+      frameImageUrl,
+      aperture,
+      photoRealMode,
       innerWidthMm,
       innerHeightMm,
       frameWidthMm,
       frameColorHex,
       matWidthMm,
       matColorHex,
+      matId,
       isAntiGlare,
       roomMode,
       zoom,
@@ -49,6 +58,7 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
     const containerRef = useRef<HTMLDivElement>(null);
     const [stageSize, setStageSize] = useState({ width: 560, height: 460 });
     const [imgElement, setImgElement] = useState<HTMLImageElement | null>(null);
+    const [frameElement, setFrameElement] = useState<HTMLImageElement | null>(null);
 
     useImperativeHandle(ref, () => ({
       exportPreviewDataUrl: () => {
@@ -61,13 +71,15 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
       },
     }));
 
-    // Responsive container sizing
     useEffect(() => {
       const el = containerRef.current;
       if (!el) return;
       const update = () => {
-        const w = Math.max(300, Math.min(720, el.clientWidth));
-        const h = Math.max(320, Math.min(540, Math.round(w * 0.78)));
+        const w = Math.max(290, Math.min(720, el.clientWidth));
+        const isSmall = w < 460;
+        const h = isSmall
+          ? Math.max(290, Math.round(w * 0.88))
+          : Math.max(360, Math.min(540, Math.round(w * 0.78)));
         setStageSize({ width: w, height: h });
       };
       update();
@@ -76,7 +88,6 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
       return () => observer.disconnect();
     }, []);
 
-    // Load HTMLImageElement for Konva
     useEffect(() => {
       if (!photoUrl) {
         setImgElement(null);
@@ -88,12 +99,179 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
       img.src = photoUrl;
     }, [photoUrl]);
 
-    // True millimetre proportion math
+    useEffect(() => {
+      if (!frameImageUrl) {
+        setFrameElement(null);
+        return;
+      }
+      const fImg = new window.Image();
+      fImg.crossOrigin = "anonymous";
+      fImg.onload = () => setFrameElement(fImg);
+      fImg.src = frameImageUrl;
+    }, [frameImageUrl]);
+
+    const useRealFrame = Boolean(photoRealMode && frameElement && aperture);
+
+    // Compute Photo-Real layout vs Vector Proportional layout
+    const pad = roomMode ? 42 : 20;
+    const availW = stageSize.width - pad * 2;
+    const availH = stageSize.height - pad * 2;
+
+    if (useRealFrame && frameElement && aperture) {
+      const fNaturalW = frameElement.naturalWidth || 640;
+      const fNaturalH = frameElement.naturalHeight || 960;
+      const fScale = Math.min(availW / fNaturalW, availH / fNaturalH);
+      const frameDrawW = fNaturalW * fScale;
+      const frameDrawH = fNaturalH * fScale;
+      const frameX = (stageSize.width - frameDrawW) / 2;
+      const frameY = (stageSize.height - frameDrawH) / 2;
+
+      // Inner photo window from measured normalized aperture
+      // Expand aperture slightly when user chooses "No Mat"
+      const expand = matWidthMm === 0 ? 0.055 : 0;
+      const ax = Math.max(0.12, aperture.x - expand);
+      const ay = Math.max(0.12, aperture.y - expand);
+      const aw = Math.min(0.76, aperture.w + expand * 2);
+      const ah = Math.min(0.76, aperture.h + expand * 2);
+
+      const artX = frameX + ax * frameDrawW;
+      const artY = frameY + ay * frameDrawH;
+      const artW = aw * frameDrawW;
+      const artH = ah * frameDrawH;
+
+      // Optional coloured mat tint around aperture if non-cream/white mat chosen
+      const showCustomMatRing =
+        matWidthMm > 0 && matId !== "mat-cream" && matId !== "mat-white" && matId !== "mat-none";
+      const ringPad = Math.min(frameDrawW, frameDrawH) * 0.048;
+
+      let drawW = artW;
+      let drawH = artH;
+      if (imgElement && imgElement.naturalWidth && imgElement.naturalHeight) {
+        const imgAspect = imgElement.naturalWidth / imgElement.naturalHeight;
+        const boxAspect = artW / artH;
+        if (imgAspect > boxAspect) {
+          drawH = artH * zoom;
+          drawW = drawH * imgAspect;
+        } else {
+          drawW = artW * zoom;
+          drawH = drawW / imgAspect;
+        }
+      }
+
+      return (
+        <div ref={containerRef} className="flex w-full items-center justify-center">
+          <Stage
+            ref={stageRef}
+            width={stageSize.width}
+            height={stageSize.height}
+            className="rounded-xl"
+          >
+            <Layer>
+              <Rect
+                x={0}
+                y={0}
+                width={stageSize.width}
+                height={stageSize.height}
+                fill={roomMode ? "#EAE6DD" : "#181A1D"}
+                cornerRadius={12}
+              />
+
+              {roomMode && (
+                <Rect
+                  x={0}
+                  y={stageSize.height - 44}
+                  width={stageSize.width}
+                  height={44}
+                  fill="#D6CDBE"
+                />
+              )}
+
+              {/* Real Photographed Frame Image */}
+              <KonvaImage
+                image={frameElement}
+                x={frameX}
+                y={frameY}
+                width={frameDrawW}
+                height={frameDrawH}
+                shadowColor="rgba(0,0,0,0.45)"
+                shadowBlur={24}
+                shadowOffsetY={10}
+              />
+
+              {/* Custom Dark/Coloured Mat Overlay when Black/Navy/Grey Mat is picked */}
+              {showCustomMatRing && (
+                <Rect
+                  x={artX - ringPad}
+                  y={artY - ringPad}
+                  width={artW + ringPad * 2}
+                  height={artH + ringPad * 2}
+                  fill={matColorHex}
+                  stroke="rgba(0,0,0,0.25)"
+                  strokeWidth={1}
+                />
+              )}
+
+              {/* Draggable Clipped Customer Photo Inside Exact Frame Aperture */}
+              <Group clipX={artX} clipY={artY} clipWidth={artW} clipHeight={artH}>
+                <Rect x={artX} y={artY} width={artW} height={artH} fill="#2A2D31" />
+                {imgElement && (
+                  <KonvaImage
+                    image={imgElement}
+                    x={artX + artW / 2 + offsetX}
+                    y={artY + artH / 2 + offsetY}
+                    width={drawW}
+                    height={drawH}
+                    offsetX={drawW / 2}
+                    offsetY={drawH / 2}
+                    rotation={rotation}
+                    draggable
+                    onDragEnd={(e) => {
+                      const nextX = e.target.x() - (artX + artW / 2);
+                      const nextY = e.target.y() - (artY + artH / 2);
+                      onDragOffsetChange(nextX, nextY);
+                    }}
+                  />
+                )}
+              </Group>
+
+              {/* Subtle Bevel Edge */}
+              <Rect
+                x={artX}
+                y={artY}
+                width={artW}
+                height={artH}
+                stroke="rgba(0,0,0,0.18)"
+                strokeWidth={1.2}
+                listening={false}
+              />
+
+              {/* Clear Glass Specular Sheen */}
+              {!isAntiGlare && (
+                <Line
+                  points={[
+                    artX + artW * 0.55,
+                    artY,
+                    artX + artW * 0.8,
+                    artY,
+                    artX + artW * 0.35,
+                    artY + artH,
+                    artX + artW * 0.1,
+                    artY + artH,
+                  ]}
+                  closed
+                  fill="rgba(255,255,255,0.10)"
+                  listening={false}
+                />
+              )}
+            </Layer>
+          </Stage>
+        </div>
+      );
+    }
+
+    // Fallback / Exact Millimetre Proportional Vector Mode
     const totalWmm = innerWidthMm + matWidthMm * 2 + frameWidthMm * 2;
     const totalHmm = innerHeightMm + matWidthMm * 2 + frameWidthMm * 2;
-    const paddingPx = roomMode ? 64 : 36;
-    const availW = stageSize.width - paddingPx * 2;
-    const availH = stageSize.height - paddingPx * 2;
     const mmToPx = Math.min(availW / totalWmm, availH / totalHmm);
 
     const outerW = totalWmm * mmToPx;
@@ -114,7 +292,6 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
     const artW = Math.max(20, matW - matPx * 2);
     const artH = Math.max(20, matH - matPx * 2);
 
-    // Compute cover-fit dimensions for uploaded photo
     let drawW = artW;
     let drawH = artH;
     if (imgElement && imgElement.naturalWidth && imgElement.naturalHeight) {
@@ -138,7 +315,6 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
           className="rounded-xl"
         >
           <Layer>
-            {/* Background: Dark Gallery Studio or Warm Room Wall */}
             <Rect
               x={0}
               y={0}
@@ -147,26 +323,6 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
               fill={roomMode ? "#E6DFD3" : "#181A1D"}
               cornerRadius={12}
             />
-
-            {/* Room Wall wainscoting & ambient shadow hint */}
-            {roomMode && (
-              <>
-                <Rect
-                  x={0}
-                  y={stageSize.height - 56}
-                  width={stageSize.width}
-                  height={56}
-                  fill="#D6CDBE"
-                />
-                <Line
-                  points={[0, stageSize.height - 56, stageSize.width, stageSize.height - 56]}
-                  stroke="#C4B9A7"
-                  strokeWidth={2}
-                />
-              </>
-            )}
-
-            {/* Outer Frame Shadow & Base Moulding */}
             <Rect
               x={startX}
               y={startY}
@@ -174,45 +330,14 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
               height={outerH}
               fill={frameColorHex}
               shadowColor="rgba(0,0,0,0.45)"
-              shadowBlur={roomMode ? 28 : 34}
-              shadowOffsetX={0}
-              shadowOffsetY={14}
+              shadowBlur={30}
+              shadowOffsetY={12}
             />
+            <Line points={[startX, startY, matX, matY]} stroke="rgba(0,0,0,0.22)" strokeWidth={1.2} />
+            <Line points={[startX + outerW, startY, matX + matW, matY]} stroke="rgba(0,0,0,0.22)" strokeWidth={1.2} />
+            <Line points={[startX, startY + outerH, matX, matY + matH]} stroke="rgba(0,0,0,0.22)" strokeWidth={1.2} />
+            <Line points={[startX + outerW, startY + outerH, matX + matW, matY + matH]} stroke="rgba(0,0,0,0.22)" strokeWidth={1.2} />
 
-            {/* Mitred Corner Lines (subtle 45-degree realism) */}
-            <Line
-              points={[startX, startY, matX, matY]}
-              stroke="rgba(0,0,0,0.22)"
-              strokeWidth={1.2}
-            />
-            <Line
-              points={[startX + outerW, startY, matX + matW, matY]}
-              stroke="rgba(0,0,0,0.22)"
-              strokeWidth={1.2}
-            />
-            <Line
-              points={[startX, startY + outerH, matX, matY + matH]}
-              stroke="rgba(0,0,0,0.22)"
-              strokeWidth={1.2}
-            />
-            <Line
-              points={[startX + outerW, startY + outerH, matX + matW, matY + matH]}
-              stroke="rgba(0,0,0,0.22)"
-              strokeWidth={1.2}
-            />
-
-            {/* Inner Frame Lip Highlight */}
-            <Rect
-              x={startX + 2}
-              y={startY + 2}
-              width={outerW - 4}
-              height={outerH - 4}
-              stroke="rgba(255,255,255,0.14)"
-              strokeWidth={1.5}
-              listening={false}
-            />
-
-            {/* Mat Board */}
             <Rect
               x={matX}
               y={matY}
@@ -223,13 +348,7 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
               strokeWidth={1}
             />
 
-            {/* Clipped Photo Aperture */}
-            <Group
-              clipX={artX}
-              clipY={artY}
-              clipWidth={artW}
-              clipHeight={artH}
-            >
+            <Group clipX={artX} clipY={artY} clipWidth={artW} clipHeight={artH}>
               <Rect x={artX} y={artY} width={artW} height={artH} fill="#2A2D31" />
               {imgElement && (
                 <KonvaImage
@@ -251,18 +370,16 @@ export const FrameCanvas = React.forwardRef<FrameCanvasHandle, FrameCanvasProps>
               )}
             </Group>
 
-            {/* Mat Inner Bevel Cut */}
             <Rect
               x={artX}
               y={artY}
               width={artW}
               height={artH}
-              stroke={matPx > 0 ? "rgba(0,0,0,0.16)" : "rgba(0,0,0,0.25)"}
-              strokeWidth={matPx > 0 ? 1.5 : 1}
+              stroke="rgba(0,0,0,0.18)"
+              strokeWidth={1.2}
               listening={false}
             />
 
-            {/* Glass Glare Overlay (Clear Glass has crisp diagonal sheen; Anti-Glare is matte) */}
             {!isAntiGlare && (
               <Line
                 points={[

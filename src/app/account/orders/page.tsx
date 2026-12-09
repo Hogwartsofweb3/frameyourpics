@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, AlertCircle, RotateCcw, Package } from "lucide-react";
+import { Check, AlertCircle, RotateCcw, Package, Star, ExternalLink } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useStore } from "@/context/store-context";
@@ -19,12 +19,20 @@ const STEPS: { key: OrderStatus; label: string }[] = [
 ];
 
 export default function MyOrdersPage() {
-  const { orders, addIssue } = useStore();
+  const { orders, products, addIssue, addReview } = useStore();
   const [selectedId, setSelectedId] = useState(orders[0]?.id || "");
+
+  // Issue Modal
   const [issueOpen, setIssueOpen] = useState(false);
   const [issueReason, setIssueReason] = useState("Transit damage");
   const [issueDesc, setIssueDesc] = useState("");
   const [issueSent, setIssueSent] = useState(false);
+
+  // Verified Review Modal
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewSent, setReviewSent] = useState(false);
 
   const selected = orders.find((o) => o.id === selectedId) || orders[0];
   const currentStepIndex = Math.max(
@@ -54,6 +62,36 @@ export default function MyOrdersPage() {
     }, 1500);
   }
 
+  function submitReview(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selected) return;
+    const item = selected.items[0];
+    const matchedProd =
+      products.find(
+        (p) => p.slug === item?.productSlug || item?.productName.includes(p.name)
+      ) || products[0];
+
+    addReview({
+      id: `rev-${Date.now()}`,
+      productId: matchedProd.id,
+      orderNumber: selected.orderNumber,
+      reviewerName: selected.customerName,
+      rating,
+      comment: reviewComment,
+      dateLabel: new Date().toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      }),
+      isVerified: true,
+    });
+    setReviewSent(true);
+    setReviewComment("");
+    setTimeout(() => {
+      setReviewOpen(false);
+      setReviewSent(false);
+    }, 1500);
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F9F7F3]">
       <Navbar />
@@ -80,7 +118,7 @@ export default function MyOrdersPage() {
           </div>
         ) : (
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-            {/* Left Order List (Mockup #7) */}
+            {/* Left Order List */}
             <div className="space-y-3 lg:col-span-4">
               {orders.map((order) => {
                 const active = order.id === selected.id;
@@ -120,29 +158,46 @@ export default function MyOrdersPage() {
               <div className="rounded-3xl border border-[#DDD4C7] bg-white p-6 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h2 className="text-xl font-semibold text-[#232629]">
-                      Order #{selected.orderNumber} • Custom Photo Frame
-                    </h2>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-xl font-semibold text-[#232629]">
+                        Order #{selected.orderNumber}
+                      </h2>
+                      <Link
+                        href={`/account/orders/${selected.orderNumber}`}
+                        className="inline-flex items-center gap-1 text-xs text-[#8C735B] hover:underline"
+                      >
+                        Direct Link <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </div>
                     <p className="mt-1 text-xs text-[#6E6962]">
                       Placed on{" "}
                       {new Date(selected.createdAt).toLocaleDateString("en-NG", {
                         dateStyle: "medium",
                       })}
+                      {selected.courier ? ` • Courier: ${selected.courier}` : ""}
+                      {selected.trackingRef ? ` (${selected.trackingRef})` : ""}
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Link
-                      href="/studio"
+                      href={`/studio?frame=${selected.items[0]?.productSlug || ""}`}
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#232629] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3A3E42]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" /> Reorder
                     </Link>
                     <button
                       type="button"
+                      onClick={() => setReviewOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#8C735B] bg-[#EFEAE2] px-4 py-2 text-xs font-semibold text-[#232629] hover:bg-[#E2D9CC]"
+                    >
+                      <Star className="h-3.5 w-3.5 text-amber-600" /> Leave Review
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setIssueOpen(true)}
                       className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD4C7] bg-[#F9F7F3] px-4 py-2 text-xs font-semibold text-[#232629] hover:bg-[#EFEAE2]"
                     >
-                      <AlertCircle className="h-3.5 w-3.5" /> Report an Issue
+                      <AlertCircle className="h-3.5 w-3.5" /> Report Issue
                     </button>
                   </div>
                 </div>
@@ -169,9 +224,7 @@ export default function MyOrdersPage() {
                           <span
                             className={cn(
                               "mt-2 text-[11px] leading-tight",
-                              current
-                                ? "font-bold text-[#232629]"
-                                : "text-[#5C5852]"
+                              current ? "font-bold text-[#232629]" : "text-[#5C5852]"
                             )}
                           >
                             {step.label}
@@ -208,10 +261,19 @@ export default function MyOrdersPage() {
                     </h3>
                     {selected.items.map((item) => (
                       <div key={item.id} className="mt-3 flex gap-3">
-                        <div
-                          className="h-14 w-12 shrink-0 bg-white"
-                          style={{ border: `5px solid ${item.frameColorHex}` }}
-                        />
+                        {item.previewUrl || item.frameImageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={item.previewUrl || item.frameImageUrl}
+                            alt={item.productName}
+                            className="h-16 w-14 shrink-0 rounded-md bg-white object-contain p-1"
+                          />
+                        ) : (
+                          <div
+                            className="h-14 w-12 shrink-0 bg-white"
+                            style={{ border: `5px solid ${item.frameColorHex}` }}
+                          />
+                        )}
                         <div className="text-xs">
                           <p className="font-semibold text-[#232629]">
                             {item.productName}
@@ -262,7 +324,7 @@ export default function MyOrdersPage() {
           </div>
         )}
 
-        {/* Report an Issue Modal (48-Hour Guarantee) */}
+        {/* Report an Issue Modal */}
         {issueOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
             <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
@@ -319,6 +381,80 @@ export default function MyOrdersPage() {
                       className="rounded-full bg-[#232629] px-5 py-2 text-xs font-semibold text-white"
                     >
                       Submit Claim
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Post-Delivery Verified Review Modal */}
+        {reviewOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+              <h3 className="font-serif text-2xl font-semibold text-[#232629]">
+                Leave a Verified Review
+              </h3>
+              <p className="mt-1 text-xs text-[#5C5852]">
+                Share your experience with{" "}
+                <strong>{selected?.items[0]?.productName}</strong>.
+              </p>
+
+              {reviewSent ? (
+                <p className="mt-6 rounded-xl bg-emerald-50 p-4 text-center text-sm font-medium text-emerald-800">
+                  Thank you! Your verified buyer review is now live.
+                </p>
+              ) : (
+                <form onSubmit={submitReview} className="mt-4 space-y-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#4A4D50]">
+                      Rating
+                    </label>
+                    <div className="mt-1.5 flex items-center gap-1.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setRating(star)}
+                          className="p-1 text-amber-500"
+                        >
+                          <Star
+                            className={cn(
+                              "h-6 w-6",
+                              star <= rating ? "fill-current" : "text-[#CFC5B6]"
+                            )}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#4A4D50]">
+                      Your Review
+                    </label>
+                    <textarea
+                      required
+                      rows={3}
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      placeholder="How does the handcrafted frame look in your space?"
+                      className="mt-1 w-full rounded-xl border border-[#DDD4C7] bg-[#F9F7F3] px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setReviewOpen(false)}
+                      className="rounded-full border border-[#DDD4C7] px-4 py-2 text-xs font-semibold"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="rounded-full bg-[#232629] px-5 py-2 text-xs font-semibold text-white"
+                    >
+                      Publish Verified Review
                     </button>
                   </div>
                 </form>
