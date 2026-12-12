@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, Plus, Shield, Truck, ScrollText, Percent } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CheckCircle2, Plus, Shield, Truck, ScrollText, Percent, Cloud } from "lucide-react";
 import { useStore } from "@/context/store-context";
 import { cn, formatNgn } from "@/lib/utils";
 
@@ -18,6 +18,17 @@ export default function AdminSettingsPage() {
   } = useStore();
 
   const [tab, setTab] = useState<"vat" | "zones" | "staff" | "audit">("vat");
+  const [health, setHealth] = useState<{
+    configuredCount: string;
+    services: Record<string, string>;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((d) => setHealth(d))
+      .catch(() => {});
+  }, []);
 
   // VAT & General
   const [vatEnabled, setVatEnabled] = useState(settings.vatEnabled);
@@ -106,6 +117,30 @@ export default function AdminSettingsPage() {
           Manage checkout VAT (7.5% default), Nigerian delivery zone rates, Staff vs. Admin permissions, and the full action audit log.
         </p>
       </div>
+
+      {health && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DDD4C7] bg-white px-5 py-3.5 text-xs">
+          <div className="flex items-center gap-2 font-semibold text-[#232629]">
+            <Cloud className="h-4 w-4 text-[#8C735B]" />
+            <span>Live Cloud Integrations ({health.configuredCount} Connected):</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(health.services).map(([k, status]) => (
+              <span
+                key={k}
+                className={cn(
+                  "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                  status === "configured"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-amber-50 text-amber-800"
+                )}
+              >
+                {k}: {status === "configured" ? "Live" : "Needs Env Key"}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Sub-navigation Pills */}
       <div className="flex flex-wrap gap-2">

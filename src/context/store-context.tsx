@@ -243,6 +243,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const updateSettings = (patch: Partial<StoreSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
     logAudit("SETTINGS_UPDATED", "store_settings", `Updated settings: ${Object.keys(patch).join(", ")}`);
+    fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    }).catch(() => {});
   };
 
   const addToCart = (design: SavedDesign, quantity = 1) => {
@@ -290,6 +295,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addOrder = (order: OrderRecord) => {
     setOrders((prev) => [order, ...prev]);
     logAudit("ORDER_CREATED", `orders/${order.orderNumber}`, `Order ${order.orderNumber} placed by ${order.customerName}`);
+    fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderNumber: order.orderNumber,
+        customerName: order.customerName,
+        customerEmail: order.customerEmail,
+        customerPhone: order.customerPhone,
+        address: order.address,
+        subtotal: order.subtotal,
+        deliveryFee: order.deliveryFee,
+        vatRateSnapshot: order.vatRateSnapshot,
+        vatAmount: order.vatAmount,
+        discount: order.discount,
+        total: order.total,
+        estimatedDelivery: order.estimatedDelivery,
+        paymentStatus: order.paymentStatus === "paid" ? "paid" : "pending",
+        items: order.items,
+      }),
+    }).catch(() => {});
   };
 
   const updateOrderStatus = (orderId: string, status: OrderStatus, note?: string) => {
@@ -305,6 +330,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       refunded: "Order refunded via Paystack",
     };
 
+    const targetOrder = orders.find((o) => o.id === orderId);
     setOrders((prev) =>
       prev.map((order) => {
         if (order.id !== orderId) return order;
@@ -324,6 +350,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       })
     );
     logAudit("ORDER_STATUS", `orders/${orderId}`, `Changed order status to ${status}`);
+    fetch(`/api/orders/${encodeURIComponent(targetOrder?.orderNumber || orderId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status, note: note || labels[status] }),
+    }).catch(() => {});
   };
 
   const updateOrderShipment = (
@@ -335,6 +366,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       proofOfDeliveryUrl?: string;
     }
   ) => {
+    const targetOrder = orders.find((o) => o.id === orderId);
     setOrders((prev) =>
       prev.map((o) => (o.id === orderId ? { ...o, ...patch } : o))
     );
@@ -343,6 +375,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       `orders/${orderId}`,
       `Updated shipment route/tracking (${patch.courier || ""} ${patch.trackingRef || ""})`
     );
+    fetch(`/api/orders/${encodeURIComponent(targetOrder?.orderNumber || orderId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    }).catch(() => {});
   };
 
   const assignOrderSupplier = (
