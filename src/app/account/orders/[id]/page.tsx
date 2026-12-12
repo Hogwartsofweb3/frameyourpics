@@ -7,7 +7,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useStore } from "@/context/store-context";
 import type { OrderStatus } from "@/types";
-import { cn, formatNgn } from "@/lib/utils";
+import { cn, formatLagosDateTime, formatNgn } from "@/lib/utils";
 
 const STEPS: { key: OrderStatus; label: string }[] = [
   { key: "order_received", label: "Order Received" },
@@ -87,13 +87,7 @@ export default function OrderDetailDeepLinkPage() {
               {order.events.map((ev) => (
                 <div key={ev.id}>
                   <strong className="text-[#232629]">
-                    {new Date(ev.createdAt).toLocaleString("en-NG", {
-                      month: "short",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                    :
+                    {formatLagosDateTime(ev.createdAt)}:
                   </strong>{" "}
                   {ev.title}
                 </div>

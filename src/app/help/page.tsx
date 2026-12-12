@@ -17,7 +17,7 @@ const FAQS = [
   },
   {
     q: "Can I buy an empty frame without uploading a photo?",
-    a: "Yes! On any frame product page in our Gallery, click 'Add Empty Frame' to order the handcrafted frame, mat, and glazing without printing.",
+    a: "Yes! On any frame product page in our Shop Frames gallery, click 'Empty Frame' to order the handcrafted frame, mat, and glazing without printing.",
   },
   {
     q: "What if my frame arrives damaged in transit?",
@@ -26,8 +26,9 @@ const FAQS = [
 ];
 
 export default function HelpPage() {
-  const { reviews } = useStore();
+  const { reviews, settings } = useStore();
   const [query, setQuery] = useState("");
+  const cleanWa = settings.supportWhatsapp.replace(/[^0-9]/g, "");
   const filteredFaqs = FAQS.filter(
     (f) =>
       f.q.toLowerCase().includes(query.toLowerCase()) ||
@@ -121,7 +122,7 @@ export default function HelpPage() {
               </h3>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <a
-                  href="https://wa.me/2348031234567"
+                  href={`https://wa.me/${cleanWa}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-full bg-[#232629] px-4 py-3 text-xs font-semibold text-white hover:bg-[#3A3E42]"
@@ -129,10 +130,10 @@ export default function HelpPage() {
                   <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
                 </a>
                 <a
-                  href="mailto:support@frameyourpics.com"
+                  href={`mailto:${settings.supportEmail}`}
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-[#DDD4C7] bg-[#F9F7F3] px-4 py-3 text-xs font-semibold text-[#232629] hover:bg-[#EFEAE2]"
                 >
-                  <Mail className="h-4 w-4" /> support@frameyourpics.com
+                  <Mail className="h-4 w-4" /> {settings.supportEmail}
                 </a>
               </div>
             </div>

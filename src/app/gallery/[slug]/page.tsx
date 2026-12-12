@@ -601,7 +601,7 @@ export default function ProductDetailPage() {
                         />
                         {g.name}
                       </span>
-                      <span className="text-[#6E6962]">
+                      <span className="shrink-0 whitespace-nowrap text-[#6E6962]">
                         {g.sellingPrice > 0 ? `+${formatNgn(g.sellingPrice)}` : "Included"}
                       </span>
                     </label>

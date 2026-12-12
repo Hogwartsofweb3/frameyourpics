@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Image as ImageIcon, MapPin, Package, Settings, Trash2, Upload } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Image as ImageIcon, Lock, MapPin, Package, Settings, Trash2, Upload } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useStore } from "@/context/store-context";
@@ -10,15 +10,53 @@ import { formatNgn } from "@/lib/utils";
 
 export default function AccountLibraryPage() {
   const { user, savedPhotos, removeSavedPhoto, savedDesigns, addToCart } = useStore();
-  const [fullName, setFullName] = useState(user?.fullName || "Michael");
-  const [email, setEmail] = useState(user?.email || "michael@frameyourpics.com");
+  const [mounted, setMounted] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    if (user) {
+      setFullName(user.fullName);
+      setEmail(user.email);
+    }
+  }, [user]);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F9F7F3]">
       <Navbar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+        {!mounted ? (
+          <div className="rounded-2xl border border-[#DDD4C7] bg-white p-12 text-center text-xs text-[#6E6962]">
+            Loading your library...
+          </div>
+        ) : !user ? (
+          <div className="mx-auto max-w-lg rounded-3xl border border-[#DDD4C7] bg-white p-12 text-center">
+            <Lock className="mx-auto h-9 w-9 text-[#8C735B]" />
+            <h1 className="mt-4 font-serif text-3xl font-semibold text-[#232629]">
+              Sign in to access your private library
+            </h1>
+            <p className="mt-2 text-sm text-[#5C5852]">
+              Manage your saved HD photos, custom frame designs, and Nigerian delivery addresses securely.
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <Link
+                href="/auth/login"
+                className="rounded-full bg-[#232629] px-7 py-3 text-xs font-semibold text-white hover:bg-[#3A3E42]"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/auth/signup"
+                className="rounded-full border border-[#DDD4C7] bg-[#F9F7F3] px-7 py-3 text-xs font-semibold text-[#232629] hover:bg-[#EFEAE2]"
+              >
+                Create Account
+              </Link>
+            </div>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Charcoal Account Sidebar (Mockup #10) */}
           <aside className="lg:col-span-3">
@@ -232,6 +270,7 @@ export default function AccountLibraryPage() {
             </section>
           </div>
         </div>
+        )}
       </main>
 
       <Footer />

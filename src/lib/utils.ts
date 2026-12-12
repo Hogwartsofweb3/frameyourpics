@@ -7,6 +7,37 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
+ * Deterministic Lagos timezone date formatting (prevents SSR/client hydration mismatches).
+ */
+export function formatLagosDate(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Africa/Lagos",
+    }).format(new Date(iso));
+  } catch {
+    return iso.slice(0, 10);
+  }
+}
+
+export function formatLagosDateTime(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "Africa/Lagos",
+    }).format(new Date(iso));
+  } catch {
+    return iso.slice(0, 16);
+  }
+}
+
+/**
  * Formats an integer amount in Nigerian Naira (e.g., 35000 -> "₦35,000").
  */
 export function formatNgn(amount: number, showDecimals = false): string {

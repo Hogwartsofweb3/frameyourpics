@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Check, AlertCircle, RotateCcw, Package, Star, ExternalLink } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, AlertCircle, RotateCcw, Package, Star, ExternalLink, Lock } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useStore } from "@/context/store-context";
 import type { OrderStatus } from "@/types";
-import { cn, formatNgn } from "@/lib/utils";
+import { cn, formatLagosDate, formatLagosDateTime, formatNgn } from "@/lib/utils";
 
 const STEPS: { key: OrderStatus; label: string }[] = [
   { key: "order_received", label: "Order Received" },
@@ -19,8 +19,13 @@ const STEPS: { key: OrderStatus; label: string }[] = [
 ];
 
 export default function MyOrdersPage() {
-  const { orders, products, addIssue, addReview } = useStore();
+  const { user, orders, products, addIssue, addReview } = useStore();
+  const [mounted, setMounted] = useState(false);
   const [selectedId, setSelectedId] = useState(orders[0]?.id || "");
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Issue Modal
   const [issueOpen, setIssueOpen] = useState(false);
@@ -109,7 +114,35 @@ export default function MyOrdersPage() {
           </Link>
         </div>
 
-        {!selected ? (
+        {!mounted ? (
+          <div className="mt-8 rounded-2xl border border-[#DDD4C7] bg-white p-12 text-center text-xs text-[#6E6962]">
+            Loading your orders...
+          </div>
+        ) : !user ? (
+          <div className="mt-8 rounded-3xl border border-[#DDD4C7] bg-white p-12 text-center">
+            <Lock className="mx-auto h-9 w-9 text-[#8C735B]" />
+            <h2 className="mt-4 font-serif text-2xl font-semibold text-[#232629]">
+              Sign in to track your orders
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-[#5C5852]">
+              View live 6-step framing progress, download digital receipts, reorder past frames, or submit a 48-hour remake request.
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <Link
+                href="/auth/login"
+                className="rounded-full bg-[#232629] px-7 py-3 text-xs font-semibold text-white hover:bg-[#3A3E42]"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/auth/signup"
+                className="rounded-full border border-[#DDD4C7] bg-[#F9F7F3] px-7 py-3 text-xs font-semibold text-[#232629] hover:bg-[#EFEAE2]"
+              >
+                Create Account
+              </Link>
+            </div>
+          </div>
+        ) : !selected ? (
           <div className="mt-8 rounded-2xl border border-[#DDD4C7] bg-white p-12 text-center">
             <Package className="mx-auto h-10 w-10 text-[#8C735B]" />
             <p className="mt-3 text-sm font-medium text-[#232629]">
@@ -170,10 +203,7 @@ export default function MyOrdersPage() {
                       </Link>
                     </div>
                     <p className="mt-1 text-xs text-[#6E6962]">
-                      Placed on{" "}
-                      {new Date(selected.createdAt).toLocaleDateString("en-NG", {
-                        dateStyle: "medium",
-                      })}
+                      Placed on {formatLagosDate(selected.createdAt)}
                       {selected.courier ? ` • Courier: ${selected.courier}` : ""}
                       {selected.trackingRef ? ` (${selected.trackingRef})` : ""}
                     </p>
@@ -239,13 +269,7 @@ export default function MyOrdersPage() {
                     {selected.events.map((ev) => (
                       <div key={ev.id} className="flex items-baseline gap-2">
                         <span className="font-semibold text-[#232629]">
-                          {new Date(ev.createdAt).toLocaleString("en-NG", {
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                          :
+                          {formatLagosDateTime(ev.createdAt)}:
                         </span>
                         <span>{ev.title}</span>
                       </div>

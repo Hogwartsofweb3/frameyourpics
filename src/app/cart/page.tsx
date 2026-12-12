@@ -31,6 +31,10 @@ export default function CartAndCheckoutPage() {
   const [lga, setLga] = useState(activeZones[0]?.lgas[0] || "");
   const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
+  const [promoFeedback, setPromoFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -51,10 +55,24 @@ export default function CartAndCheckoutPage() {
   });
 
   function applyPromo() {
-    if (promoCode.trim().toUpperCase() === "WELCOME10") {
+    const code = promoCode.trim().toUpperCase();
+    if (!code) {
+      setDiscount(0);
+      setPromoFeedback({ type: "error", message: "Please enter a promo code." });
+      return;
+    }
+    if (code === "WELCOME10") {
       setDiscount(Math.round(subtotal * 0.1));
+      setPromoFeedback({
+        type: "success",
+        message: "WELCOME10 applied — 10% discount deducted!",
+      });
     } else {
       setDiscount(0);
+      setPromoFeedback({
+        type: "error",
+        message: `Promo code "${code}" is invalid or expired. Try WELCOME10.`,
+      });
     }
   }
 
@@ -379,22 +397,24 @@ export default function CartAndCheckoutPage() {
                       ))}
                     </select>
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-[#4A4D50]">
-                      LGA / Area
-                    </label>
-                    <select
-                      value={lga}
-                      onChange={(e) => setLga(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#DDD4C7] bg-[#F9F7F3] px-3.5 py-2.5 text-sm outline-none focus:border-[#232629]"
-                    >
-                      {zone.lgas.map((area) => (
-                        <option key={area} value={area}>
-                          {area}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  {!zone.isPickup && (
+                    <div>
+                      <label className="block text-xs font-medium text-[#4A4D50]">
+                        LGA / Area
+                      </label>
+                      <select
+                        value={lga}
+                        onChange={(e) => setLga(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-[#DDD4C7] bg-[#F9F7F3] px-3.5 py-2.5 text-sm outline-none focus:border-[#232629]"
+                      >
+                        {zone.lgas.map((area) => (
+                          <option key={area} value={area}>
+                            {area}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
                 <p className="mt-2 text-xs text-[#6E6962]">{zone.estimatedDays}</p>
               </div>
@@ -411,18 +431,32 @@ export default function CartAndCheckoutPage() {
                   <input
                     type="text"
                     value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value)}
-                    placeholder="Promo code (try WELCOME10)"
-                    className="flex-1 rounded-xl border border-[#CFC5B6] bg-white px-3 py-2 text-xs outline-none"
+                    onChange={(e) => {
+                      setPromoCode(e.target.value);
+                      if (promoFeedback) setPromoFeedback(null);
+                    }}
+                    placeholder="Promo code (WELCOME10)"
+                    className="min-w-0 flex-1 rounded-xl border border-[#CFC5B6] bg-white px-3 py-2 text-xs outline-none"
                   />
                   <button
                     type="button"
                     onClick={applyPromo}
-                    className="rounded-xl bg-[#232629] px-3.5 py-2 text-xs font-semibold text-white"
+                    className="shrink-0 rounded-xl bg-[#232629] px-3.5 py-2 text-xs font-semibold text-white"
                   >
                     Apply
                   </button>
                 </div>
+                {promoFeedback && (
+                  <p
+                    className={`mt-2 text-xs font-medium ${
+                      promoFeedback.type === "success"
+                        ? "text-emerald-700"
+                        : "text-red-600"
+                    }`}
+                  >
+                    {promoFeedback.message}
+                  </p>
+                )}
 
                 <div className="mt-5 space-y-2.5 border-t border-[#DDD4C7] pt-4 text-sm">
                   <div className="flex justify-between text-[#4A4D50]">

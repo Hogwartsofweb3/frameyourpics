@@ -154,7 +154,7 @@ export default function GalleryPage() {
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-full bg-[#232629] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#3A3E42]"
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#232629] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#3A3E42]"
             >
               <Upload className="h-3.5 w-3.5" />
               {uploading
@@ -301,7 +301,7 @@ export default function GalleryPage() {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6E6962]">
                   Colour &amp; Finish
                 </h3>
-                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2">
                   {COLOURS.map((c) => (
                     <label
                       key={c}
@@ -311,9 +311,9 @@ export default function GalleryPage() {
                         type="checkbox"
                         checked={selectedColours.includes(c)}
                         onChange={() => toggle(selectedColours, setSelectedColours, c)}
-                        className="rounded border-[#CFC5B6] accent-[#232629]"
+                        className="shrink-0 rounded border-[#CFC5B6] accent-[#232629]"
                       />
-                      <span className="truncate">{c}</span>
+                      <span className="whitespace-nowrap">{c}</span>
                     </label>
                   ))}
                 </div>
@@ -383,19 +383,26 @@ export default function GalleryPage() {
                     href={`/gallery/${product.slug}`}
                     className="group flex flex-col overflow-hidden rounded-2xl border border-[#DDD4C7] bg-white transition hover:shadow-md"
                   >
-                    <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-[#EAE7DF] p-3">
-                      <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#5C5852] shadow-xs backdrop-blur">
+                    <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-[#EAE7DF] p-4 pt-9">
+                      <span className="absolute left-3 top-2.5 z-10 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#5C5852] shadow-xs backdrop-blur">
                         {product.code}
                       </span>
 
-                      <div className="relative inline-block max-h-full max-w-full">
+                      <div
+                        className="relative max-h-full max-w-full overflow-hidden"
+                        style={{
+                          aspectRatio: ap ? String(ap.imgAspect) : "3 / 4",
+                          height: ap && ap.imgAspect > 1.2 ? "auto" : "100%",
+                          width: ap && ap.imgAspect > 1.2 ? "100%" : "auto",
+                        }}
+                      >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={product.images[0]}
                           alt={product.name}
                           loading="lazy"
                           decoding="async"
-                          className="block max-h-[300px] w-auto object-contain transition duration-300 group-hover:scale-[1.02]"
+                          className="block h-full w-full object-fill transition duration-300 group-hover:scale-[1.02]"
                         />
                         {previewOverlayUrl && ap && (
                           <div
@@ -433,12 +440,12 @@ export default function GalleryPage() {
                           {product.material} • {product.style} • {product.colour}
                         </p>
                       </div>
-                      <div className="mt-3 flex items-center justify-between border-t border-[#F2EDE4] pt-3">
-                        <span className="text-sm font-semibold text-[#232629]">
+                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#F2EDE4] pt-3">
+                        <span className="whitespace-nowrap text-xs font-semibold text-[#232629] sm:text-sm">
                           From {formatNgn(lowest)}
                         </span>
-                        <span className="text-xs font-semibold text-[#8C735B] group-hover:text-[#232629]">
-                          {activePhoto ? "Select Size →" : "Try Your Photo →"}
+                        <span className="whitespace-nowrap text-xs font-semibold text-[#8C735B] group-hover:text-[#232629]">
+                          {activePhoto ? "Select Size →" : "Try Photo →"}
                         </span>
                       </div>
                     </div>

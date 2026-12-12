@@ -60,7 +60,7 @@ export function Navbar() {
         {/* Right Customer Actions */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           <Link
-            href="/gallery"
+            href="/studio"
             className="hidden items-center gap-1.5 rounded-full bg-[#232629] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3A3E42] sm:inline-flex"
           >
             <Upload className="h-3.5 w-3.5" />
