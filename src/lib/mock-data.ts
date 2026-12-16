@@ -20,7 +20,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   vatRate: 7.5,
   defaultMarginPercent: 40,
   supportWhatsapp: "",
-  supportEmail: "",
+  supportEmail: "frameyourpics15@gmail.com",
   hubAddress: "",
   lowDpiBlockCheckout: false,
 };

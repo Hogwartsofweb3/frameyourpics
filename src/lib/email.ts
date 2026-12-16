@@ -6,7 +6,7 @@ const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "FrameYourPics <orders@frame
 const OPS_ALERT_EMAIL =
   process.env.OPS_ALERT_EMAIL ||
   process.env.NEXT_PUBLIC_SUPPORT_EMAIL ||
-  "";
+  "frameyourpics15@gmail.com";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://www.frameyourpics.com";
 
 export function isResendConfigured(): boolean {
@@ -35,7 +35,7 @@ function wrapBrandHtml(title: string, bodyHtml: string) {
         ${bodyHtml}
       </div>
       <div style="background:#F9F7F3;padding:16px 28px;border-top:1px solid #EFEAE2;font-size:11px;color:#6E6962;">
-        Questions about your order? Reply directly to this email or view your order on frameyourpics.com.
+        Questions about your order? Reply directly to this email or contact frameyourpics15@gmail.com.
       </div>
     </div>
   </div>`;

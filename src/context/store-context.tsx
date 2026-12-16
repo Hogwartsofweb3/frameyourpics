@@ -101,8 +101,8 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-// Bumped to v3 to clear legacy seed testimonials, unverified addresses, and placeholder contact info
-const STORAGE_KEY = "frameyourpics_state_v3";
+// Bumped to v4 to apply verified support email and cleaned defaults
+const STORAGE_KEY = "frameyourpics_state_v4";
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
