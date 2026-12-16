@@ -8,36 +8,36 @@ export default function AboutPage() {
       <Navbar />
       <main className="mx-auto max-w-4xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
         <span className="rounded-full bg-[#EFEAE2] px-3 py-1 text-xs font-medium text-[#8C735B]">
-          Our Story &amp; Craft
+          About FrameYourPics
         </span>
         <h1 className="mt-4 font-serif text-4xl font-semibold text-[#232629]">
-          Gallery-Grade Framing, Made Effortless in Nigeria.
+          Custom Photo Framing, Previewed Before You Order.
         </h1>
         <p className="mt-5 text-base leading-relaxed text-[#4A4D50]">
-          FrameYourPics was built to bridge the gap between your favourite digital
-          photographs and the master frame makers crafting solid hardwood and
-          architectural metal mouldings across Lagos and Owerri.
+          FrameYourPics makes it simple to turn digital photographs into finished
+          framed prints without guessing how the final piece will look. Choose a
+          frame from our catalog, upload your photo, and preview the exact fit
+          before placing your order.
         </p>
         <p className="mt-4 text-base leading-relaxed text-[#4A4D50]">
-          Instead of leaving you to guess how a photo will look or navigate
-          inconsistent workshops, our team personally vets every moulding, calibrates
-          every print file for sharpness, inspects finished frames before dispatch,
-          and backs every delivery with our 48-hour damage remake guarantee.
+          We keep your original high-resolution photograph intact for printing,
+          coordinate production directly with our partner framers, inspect
+          finished orders, and arrange delivery to your address.
         </p>
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
           {[
             {
-              title: "Curated Mouldings",
-              desc: "Solid oak, deep walnut, brushed gold, and matte black profiles vetted for tight mitred corners.",
+              title: "Live Frame Preview",
+              desc: "Upload your photo on any frame page or in the studio to check proportions, mats, and finishes before paying.",
             },
             {
-              title: "DPI Sharpness Guardrail",
-              desc: "Every uploaded photograph is checked against your chosen frame size before printing.",
+              title: "Print Sharpness Check",
+              desc: "Every uploaded image is checked for resolution against your selected frame size before printing.",
             },
             {
-              title: "Private Photo Handling",
-              desc: "Your family memories stay in private encrypted Cloudflare R2 storage under NDPA 2023.",
+              title: "Private Photo Storage",
+              desc: "Your uploaded photos are stored privately and encrypted, and you can delete saved images from your account anytime.",
             },
           ].map((item) => (
             <div

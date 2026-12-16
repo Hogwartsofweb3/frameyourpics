@@ -101,8 +101,8 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-// Bumped to v2 so browsers upgrade cleanly to all 33 real WebP frame products
-const STORAGE_KEY = "frameyourpics_state_v2";
+// Bumped to v3 to clear legacy seed testimonials, unverified addresses, and placeholder contact info
+const STORAGE_KEY = "frameyourpics_state_v3";
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);

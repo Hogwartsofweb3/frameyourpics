@@ -673,39 +673,41 @@ export default function ProductDetailPage() {
                   business days
                 </p>
                 <p>
-                  Your untouched HD photo is printed at museum resolution, framed, quality-checked, and delivered safely.
+                  Your original HD photo is printed at full resolution, fitted into your frame, inspected, and delivered ready to hang.
                 </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Verified Reviews */}
-        <section className="mt-16 border-t border-[#DDD4C7] pt-10">
-          <h2 className="font-serif text-2xl font-semibold text-[#232629]">
-            Verified Customer Reviews
-          </h2>
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {displayedReviews.map((rev) => (
-              <div key={rev.id} className="rounded-2xl border border-[#DDD4C7] bg-white p-5">
-                <div className="flex items-center gap-1 text-amber-500">
-                  {Array.from({ length: rev.rating }).map((_, idx) => (
-                    <Star key={idx} className="h-3.5 w-3.5 fill-current" />
-                  ))}
+        {/* Verified Reviews — shown only once real orders have reviews */}
+        {displayedReviews.length > 0 && (
+          <section className="mt-16 border-t border-[#DDD4C7] pt-10">
+            <h2 className="font-serif text-2xl font-semibold text-[#232629]">
+              Verified Customer Reviews
+            </h2>
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {displayedReviews.map((rev) => (
+                <div key={rev.id} className="rounded-2xl border border-[#DDD4C7] bg-white p-5">
+                  <div className="flex items-center gap-1 text-amber-500">
+                    {Array.from({ length: rev.rating }).map((_, idx) => (
+                      <Star key={idx} className="h-3.5 w-3.5 fill-current" />
+                    ))}
+                  </div>
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#4A4D50]">
+                    {rev.comment}
+                  </p>
+                  <div className="mt-3 flex items-center justify-between text-[11px] text-[#6E6962]">
+                    <span className="font-semibold text-[#232629]">{rev.reviewerName}</span>
+                    <span className="inline-flex items-center gap-1 text-emerald-700">
+                      <ShieldCheck className="h-3 w-3" /> Verified Buyer
+                    </span>
+                  </div>
                 </div>
-                <p className="mt-2.5 text-xs leading-relaxed text-[#4A4D50]">
-                  {rev.comment}
-                </p>
-                <div className="mt-3 flex items-center justify-between text-[11px] text-[#6E6962]">
-                  <span className="font-semibold text-[#232629]">{rev.reviewerName}</span>
-                  <span className="inline-flex items-center gap-1 text-emerald-700">
-                    <ShieldCheck className="h-3 w-3" /> Verified Buyer
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       <Footer />

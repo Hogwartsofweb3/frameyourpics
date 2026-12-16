@@ -114,7 +114,7 @@ export async function GET(
     "[ ] Glass / acrylic thoroughly cleaned inside & out (dust-free)",
     "[ ] Hanging hardware & backing clips securely installed",
     "[ ] Corner protectors + rigid cardboard wrap + FRAGILE label applied",
-    "[ ] Deliver to FrameYourPics Lekki Hub: 12 Bishop Street, Lekki Phase 1, Lagos",
+    "[ ] Deliver to FrameYourPics Fulfilment Hub (address confirmed on dispatch)",
   ];
 
   for (const line of checklist) {

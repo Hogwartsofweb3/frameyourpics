@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useStore } from "@/context/store-context";
 
 export function Footer() {
+  const { settings } = useStore();
+
   return (
     <footer className="border-t border-[#DDD4C7] bg-[#EFEAE2] text-[#232629]">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
@@ -12,8 +17,8 @@ export function Footer() {
             <span>FrameYourPics</span>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-[#5C5852]">
-            Curated, artisan-handcrafted custom photo frames delivered across
-            Lagos, Owerri, and nationwide in Nigeria.
+            Custom photo framing and frames delivered across Nigeria. Preview
+            your photo inside real frames before you order.
           </p>
         </div>
 
@@ -29,12 +34,12 @@ export function Footer() {
             </li>
             <li>
               <Link href="/gallery" className="hover:text-[#232629]">
-                Curated Frame Gallery
+                Frame Gallery
               </Link>
             </li>
             <li>
               <Link href="/about" className="hover:text-[#232629]">
-                Our Craft &amp; Story
+                About FrameYourPics
               </Link>
             </li>
             <li>
@@ -57,12 +62,12 @@ export function Footer() {
             </li>
             <li>
               <Link href="/policies/returns" className="hover:text-[#232629]">
-                48-Hour Remake Guarantee
+                Returns &amp; Damages Policy
               </Link>
             </li>
             <li>
               <Link href="/policies/privacy" className="hover:text-[#232629]">
-                Privacy Policy (NDPA 2023)
+                Privacy Policy
               </Link>
             </li>
             <li>
@@ -75,21 +80,31 @@ export function Footer() {
 
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8C735B]">
-            Need Help?
+            Support
           </h3>
-          <p className="mt-3 text-sm text-[#4A4D50]">
-            Lagos Studio Hub: 12 Bishop Street, Lekki Phase 1, Lagos.
-          </p>
-          <p className="mt-2 text-sm text-[#4A4D50]">
-            Email:{" "}
-            <a
-              href="mailto:support@frameyourpics.com"
-              className="underline hover:text-[#232629]"
-            >
-              support@frameyourpics.com
-            </a>
-          </p>
-          <p className="mt-2 text-xs text-[#736D65]">
+          {settings.hubAddress ? (
+            <p className="mt-3 text-sm text-[#4A4D50]">{settings.hubAddress}</p>
+          ) : (
+            <p className="mt-3 text-sm text-[#4A4D50]">
+              Have a question about sizing, photo quality, or an order?{" "}
+              <Link href="/help" className="underline hover:text-[#232629]">
+                Visit our Help Centre
+              </Link>
+              .
+            </p>
+          )}
+          {settings.supportEmail && (
+            <p className="mt-2 text-sm text-[#4A4D50]">
+              Email:{" "}
+              <a
+                href={`mailto:${settings.supportEmail}`}
+                className="underline hover:text-[#232629]"
+              >
+                {settings.supportEmail}
+              </a>
+            </p>
+          )}
+          <p className="mt-3 text-xs text-[#736D65]">
             Secure payments powered by Paystack.
           </p>
         </div>

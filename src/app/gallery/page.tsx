@@ -7,7 +7,6 @@ import {
   Image as ImageIcon,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Upload,
   X,
 } from "lucide-react";
@@ -426,7 +425,7 @@ export default function GalleryPage() {
                       </div>
 
                       <span className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#232629]/95 px-4 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition group-hover:opacity-100">
-                        <Sparkles className="h-3.5 w-3.5 text-[#D97742]" />
+                        <Upload className="h-3.5 w-3.5 text-[#D97742]" />
                         {activePhoto ? "Order With My Photo" : "Upload & Preview"}
                       </span>
                     </div>

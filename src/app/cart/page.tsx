@@ -113,7 +113,7 @@ export default function CartAndCheckoutPage() {
         customerEmail: email || "customer@frameyourpics.com",
         customerPhone: phone || "+234 800 000 0000",
         address: {
-          line1: addressLine || "Lekki Hub Pickup",
+          line1: addressLine || "Delivery address",
           lgaArea: lga,
           city: zone.region,
           state: zone.region,
@@ -327,7 +327,7 @@ export default function CartAndCheckoutPage() {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Michael B."
+                      placeholder="Your full name"
                       className="mt-1 w-full rounded-xl border border-[#DDD4C7] bg-[#F9F7F3] px-3.5 py-2.5 text-sm outline-none focus:border-[#232629]"
                     />
                   </div>
@@ -340,7 +340,7 @@ export default function CartAndCheckoutPage() {
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+234 803 123 4567"
+                      placeholder="+234 800 000 0000"
                       className="mt-1 w-full rounded-xl border border-[#DDD4C7] bg-[#F9F7F3] px-3.5 py-2.5 text-sm outline-none focus:border-[#232629]"
                     />
                   </div>
@@ -515,8 +515,7 @@ export default function CartAndCheckoutPage() {
 
                 <p className="mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-[#5C5852]">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#8C735B]" />
-                  Handcrafted to order. Damaged or defective items are covered by our
-                  48-hour remake/refund guarantee.
+                  Made to order. Track your order status anytime from your My Orders page.
                 </p>
               </div>
             </div>

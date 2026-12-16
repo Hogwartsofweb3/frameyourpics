@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Upload, Sliders, Truck, ShieldCheck, Star, ArrowRight, Sparkles } from "lucide-react";
+import { Upload, Sliders, Truck, ShieldCheck, Star, ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { useStore } from "@/context/store-context";
@@ -26,16 +26,16 @@ export default function HomePage() {
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFEAE2] px-3.5 py-1 text-xs font-medium text-[#8C735B]">
-                33 Curated Mouldings • Handcrafted in Nigeria
+                Custom Photo Framing • Nigeria
               </span>
               <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#8C735B] sm:text-5xl lg:text-6xl">
-                Transform Your Memories into{" "}
-                <span className="text-[#232629]">Masterpieces.</span>
+                Frame Your Photos,{" "}
+                <span className="text-[#232629]">Previewed Before You Order.</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#5C5852]">
-                Upload your photograph, preview it live inside our 33 real
-                artisan-crafted wood, metal, and gilded baroque frames, and get
-                museum-grade framed prints delivered to your door.
+                Upload your photograph, preview it live inside our{" "}
+                {activeProducts.length} real wood, metal, and classic frames,
+                and order it printed and framed or as an empty frame.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -94,14 +94,14 @@ export default function HomePage() {
                       {heroFrame.name} ({heroFrame.code}) • A3
                     </p>
                     <p className="text-[#6E6962]">
-                      50mm Archival Cream Mat • Anti-Glare Acrylic
+                      Off-White Mat • Anti-Glare Acrylic
                     </p>
                   </div>
                   <Link
                     href={`/studio?frame=${heroFrame.slug}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700 hover:bg-emerald-100"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#232629] px-3.5 py-1.5 font-semibold text-white hover:bg-[#3A3E42]"
                   >
-                    <Sparkles className="h-3 w-3" /> Try This Frame
+                    Try This Frame <ArrowRight className="h-3 w-3" />
                   </Link>
                 </div>
               </div>
@@ -125,12 +125,12 @@ export default function HomePage() {
                 {
                   icon: Sliders,
                   title: "2. Preview Inside Real Frames",
-                  desc: "See your photo composited live inside our 33 real photographed wood, metal, and baroque frames.",
+                  desc: "See your photo fitted inside our real frames, adjust the crop, and choose your size, mat, and glass.",
                 },
                 {
                   icon: Truck,
-                  title: "3. We Handcraft & Deliver",
-                  desc: "Our vetted artisans craft, inspect at our Lekki Hub, and deliver ready to hang across Nigeria.",
+                  title: "3. Printed, Framed & Delivered",
+                  desc: "Your original HD photo is printed, fitted into your chosen frame, inspected, and delivered ready to hang.",
                 },
               ].map((step) => (
                 <div key={step.title} className="flex items-start gap-4">
@@ -156,10 +156,10 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-serif text-3xl font-semibold text-[#232629]">
-                Featured Frame Mouldings
+                Featured Frames
               </h2>
               <p className="mt-1 text-sm text-[#5C5852]">
-                Ultra-fast WebP studio photography of our actual curated frames — order with your print or as an empty frame.
+                Select any frame to upload your photo and preview it live — or order it as an empty frame.
               </p>
             </div>
             <Link
@@ -223,36 +223,38 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Trust & Verified Reviews */}
-        <section className="border-t border-[#DDD4C7] bg-white py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-              {reviews.slice(0, 3).map((rev) => (
-                <div
-                  key={rev.id}
-                  className="rounded-2xl border border-[#EFEAE2] bg-[#F9F7F3] p-6"
-                >
-                  <div className="flex items-center gap-1 text-amber-500">
-                    {Array.from({ length: rev.rating }).map((_, idx) => (
-                      <Star key={idx} className="h-4 w-4 fill-current" />
-                    ))}
+        {/* Verified Customer Reviews — shown only once real orders have reviews */}
+        {reviews.length > 0 && (
+          <section className="border-t border-[#DDD4C7] bg-white py-16">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                {reviews.slice(0, 3).map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="rounded-2xl border border-[#EFEAE2] bg-[#F9F7F3] p-6"
+                  >
+                    <div className="flex items-center gap-1 text-amber-500">
+                      {Array.from({ length: rev.rating }).map((_, idx) => (
+                        <Star key={idx} className="h-4 w-4 fill-current" />
+                      ))}
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-[#4A4D50]">
+                      &ldquo;{rev.comment}&rdquo;
+                    </p>
+                    <div className="mt-4 flex items-center justify-between text-xs text-[#6E6962]">
+                      <span className="font-semibold text-[#232629]">
+                        {rev.reviewerName}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-emerald-700">
+                        <ShieldCheck className="h-3.5 w-3.5" /> Verified Buyer
+                      </span>
+                    </div>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-[#4A4D50]">
-                    &ldquo;{rev.comment}&rdquo;
-                  </p>
-                  <div className="mt-4 flex items-center justify-between text-xs text-[#6E6962]">
-                    <span className="font-semibold text-[#232629]">
-                      {rev.reviewerName}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-emerald-700">
-                      <ShieldCheck className="h-3.5 w-3.5" /> Verified Buyer
-                    </span>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
 
       <Footer />

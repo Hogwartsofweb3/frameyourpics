@@ -125,7 +125,7 @@ export default function MyOrdersPage() {
               Sign in to track your orders
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-[#5C5852]">
-              View live 6-step framing progress, download digital receipts, reorder past frames, or submit a 48-hour remake request.
+              View live order progress, download digital receipts, reorder past frames, or report an issue with a delivered order.
             </p>
             <div className="mt-6 flex justify-center gap-3">
               <Link
@@ -356,12 +356,12 @@ export default function MyOrdersPage() {
                 Report an Issue (#{selected?.orderNumber})
               </h3>
               <p className="mt-1 text-xs text-[#5C5852]">
-                Covered by our 48-hour damage &amp; defect remake guarantee.
+                Tell us what happened and our team will review your order issue.
               </p>
 
               {issueSent ? (
                 <p className="mt-6 rounded-xl bg-emerald-50 p-4 text-center text-sm font-medium text-emerald-800">
-                  Issue logged! Our Lagos Ops team will respond via WhatsApp shortly.
+                  Issue logged. Our support team will follow up with you shortly.
                 </p>
               ) : (
                 <form onSubmit={submitIssue} className="mt-4 space-y-3">

@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   { href: "/gallery", label: "Shop Frames" },
   { href: "/studio", label: "Frame Studio" },
-  { href: "/about", label: "Our Craft" },
-  { href: "/help", label: "Reviews & FAQ" },
+  { href: "/about", label: "About" },
+  { href: "/help", label: "Help & FAQ" },
 ];
 
 export function Navbar() {

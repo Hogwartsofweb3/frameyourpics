@@ -106,7 +106,7 @@ export default function AccountLibraryPage() {
                 </Link>
               </div>
               <p className="mt-1 text-xs text-[#6E6962]">
-                Stored privately in Cloudflare R2 under NDPA 2023. Delete any photo permanently at any time.
+                Stored privately and encrypted. Delete any photo permanently at any time.
               </p>
 
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -210,17 +210,8 @@ export default function AccountLibraryPage() {
                   Saved Delivery Addresses
                 </h2>
                 <div className="mt-4 space-y-3 text-xs">
-                  <div className="rounded-xl border border-[#DDD4C7] bg-[#F9F7F3] p-3.5">
-                    <p className="font-semibold text-[#232629]">[Default] Home — Lagos</p>
-                    <p className="mt-1 text-[#5C5852]">
-                      12 Bishop Street, Lekki Phase 1, Lagos State, Nigeria
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-[#DDD4C7] bg-[#F9F7F3] p-3.5">
-                    <p className="font-semibold text-[#232629]">Office — Owerri</p>
-                    <p className="mt-1 text-[#5C5852]">
-                      45 Mbari Street, Owerri, Imo State, Nigeria
-                    </p>
+                  <div className="rounded-xl border border-dashed border-[#DDD4C7] bg-[#F9F7F3] p-4 text-[#5C5852]">
+                    No saved delivery addresses yet. Addresses you enter at checkout will be saved here for faster future orders.
                   </div>
                 </div>
               </div>

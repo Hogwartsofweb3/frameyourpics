@@ -19,9 +19,9 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   vatEnabled: true,
   vatRate: 7.5,
   defaultMarginPercent: 40,
-  supportWhatsapp: "+2348031234567",
-  supportEmail: "support@frameyourpics.com",
-  hubAddress: "12 Bishop Street, Lekki Phase 1, Lagos, Nigeria",
+  supportWhatsapp: "",
+  supportEmail: "",
+  hubAddress: "",
   lowDpiBlockCheckout: false,
 };
 
@@ -102,7 +102,7 @@ export const GLASS_OPTIONS: GlassOption[] = [
   {
     id: "glass-antiglare",
     name: "Premium Anti-Glare Acrylic",
-    description: "Shatter-resistant museum acrylic with soft non-reflective finish.",
+    description: "Shatter-resistant acrylic with a non-reflective matte finish.",
     isAntiGlare: true,
     isAcrylic: true,
     costPrice: 2500,
@@ -135,36 +135,14 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
     isActive: true,
   },
   {
-    id: "zone-owerri",
-    name: "Imo State (Owerri Metro)",
-    region: "Imo State",
-    lgas: ["Owerri Municipal", "New Owerri", "Owerri North", "Owerri West"],
-    feeNgn: 3000,
-    freeThresholdNgn: 100000,
-    estimatedDays: "3–5 business days via regional dispatch",
-    isPickup: false,
-    isActive: true,
-  },
-  {
     id: "zone-interstate",
     name: "Interstate Nationwide Waybill",
     region: "Nationwide",
     lgas: ["Abuja (FCT)", "Port Harcourt", "Enugu", "Ibadan", "Kano", "Other Cities"],
     feeNgn: 6500,
     freeThresholdNgn: 150000,
-    estimatedDays: "4–7 business days via insured courier",
+    estimatedDays: "4–7 business days via interstate dispatch",
     isPickup: false,
-    isActive: true,
-  },
-  {
-    id: "zone-pickup",
-    name: "Lekki Studio Hub Pickup",
-    region: "Lagos State",
-    lgas: ["12 Bishop Street, Lekki Phase 1 Hub"],
-    feeNgn: 0,
-    freeThresholdNgn: 0,
-    estimatedDays: "Ready in 2–3 business days",
-    isPickup: true,
     isActive: true,
   },
 ];
@@ -324,7 +302,7 @@ const RAW_FRAMES: RawCatalogSeed[] = [
     num: 7,
     slug: "fyp-07-royal-mahogany-stepped",
     name: "Royal Mahogany Stepped",
-    subtitle: "Deep satin mahogany hardwood in a multi-stepped museum profile",
+    subtitle: "Deep satin mahogany hardwood in a multi-stepped profile",
     description: "Traditional deep reddish-brown mahogany stepped hardwood crafted for executive offices, certificates, and family heirlooms.",
     material: "Wood",
     style: "Classic",
@@ -340,7 +318,7 @@ const RAW_FRAMES: RawCatalogSeed[] = [
     slug: "fyp-08-baroque-acanthus-gold",
     name: "Baroque Acanthus Gold",
     subtitle: "Heirloom carved antique gold leaf floral & scrollwork moulding",
-    description: "Museum-inspired carved acanthus leaf scrollwork finished in warm antique gold leaf for grand statement portraits.",
+    description: "Carved acanthus leaf scrollwork finished in warm antique gold for statement portraits.",
     material: "Ornate Hardwood",
     style: "Ornate",
     colour: "Gold",
@@ -1117,38 +1095,7 @@ export const SUPPLIER_PAYMENTS: SupplierPaymentRecord[] = [
   },
 ];
 
-export const CUSTOMER_REVIEWS: CustomerReview[] = [
-  {
-    id: "rev-1",
-    productId: "prod-04",
-    reviewerName: "Chidi O.",
-    rating: 5,
-    comment:
-      "Outstanding craftsmanship! The Heritage Bronze & Espresso A3 frame looks museum-grade on our wall and the print came out razor sharp. Safe delivery to Ikeja.",
-    dateLabel: "December 2026",
-    isVerified: true,
-  },
-  {
-    id: "rev-2",
-    productId: "prod-13",
-    reviewerName: "Amina B.",
-    rating: 5,
-    comment:
-      "The Imperial Black & Gold Scroll frame exceeded every expectation for our wedding portrait. Previewing our actual photo inside the ornate gold frame before paying gave us complete confidence.",
-    dateLabel: "November 2026",
-    isVerified: true,
-  },
-  {
-    id: "rev-3",
-    productId: "prod-30",
-    reviewerName: "Emeka K.",
-    rating: 5,
-    comment:
-      "Ordered four Modernist Matte Black frames for my studio gallery wall in Owerri. Tight mitred corners, clean archival matting, and proactive WhatsApp updates.",
-    dateLabel: "November 2026",
-    isVerified: true,
-  },
-];
+export const CUSTOMER_REVIEWS: CustomerReview[] = [];
 
 export const INITIAL_ISSUES: IssueRecord[] = [
   {

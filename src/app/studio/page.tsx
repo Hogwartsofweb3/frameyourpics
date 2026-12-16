@@ -14,7 +14,6 @@ import {
   ShoppingCart,
   ShieldCheck,
   AlertTriangle,
-  Sparkles,
   Layers,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
@@ -160,7 +159,7 @@ function StudioInner() {
       setRotation(0);
       setOffset({ x: 0, y: 0 });
       setUploadStatus(
-        `${asset.isCloudR2 ? "HD Original Secured in R2" : "HD Original Retained"} • ${asset.originalFilename} (${asset.widthPx}×${asset.heightPx}px)`
+        `HD Original Uploaded • ${asset.originalFilename} (${asset.widthPx}×${asset.heightPx}px)`
       );
     } catch (err) {
       setUploadStatus(
@@ -255,8 +254,7 @@ function StudioInner() {
                   }}
                   className="hidden rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] text-white/80 hover:bg-white/10 sm:inline-flex"
                 >
-                  <Sparkles className="mr-1 h-3 w-3 text-amber-400" />
-                  {sample.label}
+                  Sample: {sample.label}
                 </button>
               ))}
             </div>

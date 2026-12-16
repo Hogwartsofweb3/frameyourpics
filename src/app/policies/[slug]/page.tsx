@@ -3,27 +3,27 @@ import { Footer } from "@/components/layout/footer";
 
 const POLICY_CONTENT: Record<string, { title: string; body: string[] }> = {
   returns: {
-    title: "Returns & 48-Hour Damage Remake Policy",
+    title: "Returns & Damages Policy",
     body: [
-      "Because every custom framed print is handcrafted to your exact photo and specifications, we do not accept returns for change of mind.",
-      "However, if your frame arrives damaged in transit, defective, or with incorrect specifications, report it within 48 hours of delivery with photo evidence via your My Orders page.",
-      "Our operations team will immediately arrange a free remake at no extra cost or issue a full Paystack refund.",
+      "Because custom framed prints are made to your exact photograph and selected specifications, orders cannot be returned for change of mind once production begins.",
+      "If your frame arrives damaged in transit or does not match the specifications confirmed on your order, please report the issue through your My Orders page with photo details so our team can review and resolve it with you.",
+      "Detailed replacement and refund terms are currently being finalized and will be published here.",
     ],
   },
   privacy: {
-    title: "Privacy Policy & Photo Security (NDPA 2023)",
+    title: "Privacy Policy & Photo Security",
     body: [
-      "Your personal and family photographs are sensitive. FrameYourPics stores all uploaded originals in private, encrypted Cloudflare R2 object storage buckets.",
-      "Original print files are never publicly accessible. Partner workshops only receive time-limited signed links (expiring automatically after 7 days) and are bound by strict confidentiality terms prohibiting copying or reuse.",
-      "Abandoned draft uploads are automatically purged, and you may delete any saved photo from your Account Library at any time.",
+      "Your personal photographs are treated as private. FrameYourPics stores uploaded originals in private, encrypted cloud storage.",
+      "Original print files are never publicly accessible. Partner workshops only receive temporary, expiring links strictly for printing and framing your order.",
+      "You can delete any saved photograph from your Account Library at any time.",
     ],
   },
   terms: {
     title: "Terms of Service",
     body: [
-      "FrameYourPics (frameyourpics.com) acts as the curated seller of record for all handcrafted frames and framed prints ordered on this platform.",
-      "All orders are priced in Nigerian Naira (NGN), including applicable VAT (configurable, currently 7.5%) and zone-based delivery fees calculated transparently at checkout.",
-      "By uploading a photograph, you confirm you hold the rights or permission to print and frame the image.",
+      "FrameYourPics (frameyourpics.com) is the seller of record for frames and framed prints ordered on this platform.",
+      "All orders are priced in Nigerian Naira (NGN), with applicable VAT and delivery fees shown clearly at checkout before payment.",
+      "By uploading a photograph, you confirm that you hold the rights or permission to print and frame the image.",
     ],
   },
 };

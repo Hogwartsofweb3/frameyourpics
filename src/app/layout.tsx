@@ -16,9 +16,9 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "FrameYourPics — Custom Photo Framing & Handcrafted Frames",
+  title: "FrameYourPics — Custom Photo Framing",
   description:
-    "Upload your cherished photos, preview them live in curated handcrafted frames, and get gallery-grade framed prints delivered across Nigeria.",
+    "Upload your photo, preview it live inside real frames, and order custom framed prints or empty frames delivered in Nigeria.",
 };
 
 export default function RootLayout({

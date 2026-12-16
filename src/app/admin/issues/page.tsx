@@ -13,7 +13,7 @@ export default function AdminIssuesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-serif text-3xl font-semibold text-[#232629]">
-          Refunds, Remakes &amp; 48-Hour Guarantee Claims
+          Order Issues, Remakes &amp; Refunds
         </h1>
         <p className="mt-1 text-xs text-[#5C5852]">
           Review transit damage claims, dispatch zero-cost workshop remakes, or issue Paystack refunds.
