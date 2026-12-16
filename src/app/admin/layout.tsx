@@ -38,12 +38,16 @@ export default function AdminLayout({
       {/* Dedicated Standalone Admin Header (Separate from Customer Storefront) */}
       <header className="border-b border-[#DDD4C7] bg-[#EFEAE2]">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#232629] text-xs font-bold text-white">
-              FP
-            </span>
-            <span className="text-sm font-bold text-[#232629]">
-              FrameYourPics • Admin &amp; Operations
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo-horizontal.png"
+              alt="FrameYourPics"
+              className="h-7 w-auto object-contain"
+            />
+            <span className="hidden h-4 w-px bg-[#CFC5B6] sm:inline-block" />
+            <span className="hidden text-xs font-semibold text-[#5C5852] sm:inline-block">
+              Admin &amp; Operations
             </span>
             <span className="hidden rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#8C735B] sm:inline-block">
               {user.role}

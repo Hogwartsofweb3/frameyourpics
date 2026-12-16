@@ -24,15 +24,18 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-[#DDD4C7] bg-[#EFEAE2]/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand Wordmark */}
+        {/* Brand Logo */}
         <Link
           href="/"
-          className="flex items-center gap-2 text-lg font-semibold tracking-tight text-[#232629]"
+          aria-label="FrameYourPics Home"
+          className="flex shrink-0 items-center"
         >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border-2 border-[#232629] text-xs font-bold">
-            FP
-          </span>
-          <span>FrameYourPics</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logo-horizontal.png"
+            alt="FrameYourPics"
+            className="h-9 w-auto object-contain sm:h-10"
+          />
         </Link>
 
         {/* Center Customer Nav (Zero Admin references) */}

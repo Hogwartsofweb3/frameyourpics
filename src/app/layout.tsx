@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   title: "FrameYourPics — Custom Photo Framing",
   description:
     "Upload your photo, preview it live inside real frames, and order custom framed prints or empty frames delivered in Nigeria.",
+  icons: {
+    icon: "/brand/favicon.png",
+    shortcut: "/brand/favicon.png",
+    apple: "/brand/favicon.png",
+  },
 };
 
 export default function RootLayout({

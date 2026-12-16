@@ -10,12 +10,14 @@ export function Footer() {
     <footer className="border-t border-[#DDD4C7] bg-[#EFEAE2] text-[#232629]">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
-          <div className="flex items-center gap-2 text-base font-semibold">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded border-2 border-[#232629] text-[10px] font-bold">
-              FP
-            </span>
-            <span>FrameYourPics</span>
-          </div>
+          <Link href="/" aria-label="FrameYourPics Home" className="inline-block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo-horizontal.png"
+              alt="FrameYourPics"
+              className="h-9 w-auto object-contain"
+            />
+          </Link>
           <p className="mt-3 text-sm leading-relaxed text-[#5C5852]">
             Custom photo framing and frames delivered across Nigeria. Preview
             your photo inside real frames before you order.

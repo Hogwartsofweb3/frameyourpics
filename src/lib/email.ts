@@ -26,9 +26,9 @@ function wrapBrandHtml(title: string, bodyHtml: string) {
   return `
   <div style="background:#F9F7F3;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#232629;">
     <div style="max-width:580px;margin:0 auto;background:#FFFFFF;border:1px solid #DDD4C7;border-radius:16px;overflow:hidden;">
-      <div style="background:#EFEAE2;padding:20px 28px;border-bottom:1px solid #DDD4C7;">
-        <strong style="font-size:16px;letter-spacing:-0.01em;color:#232629;">FrameYourPics</strong>
-        <span style="float:right;font-size:12px;color:#8C735B;">frameyourpics.com</span>
+      <div style="background:#EFEAE2;padding:18px 28px;border-bottom:1px solid #DDD4C7;">
+        <img src="${APP_URL}/brand/logo-horizontal.png" alt="FrameYourPics" style="height:28px;width:auto;vertical-align:middle;" />
+        <span style="float:right;font-size:12px;line-height:28px;color:#8C735B;">frameyourpics.com</span>
       </div>
       <div style="padding:28px;">
         <h1 style="margin:0 0 12px;font-size:22px;color:#232629;">${title}</h1>

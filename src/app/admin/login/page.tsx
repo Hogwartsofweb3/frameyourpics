@@ -66,18 +66,16 @@ export default function AdminLoginPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#EFEAE2] px-4 py-12">
       <div className="w-full max-w-md rounded-3xl border border-[#DDD4C7] bg-white p-8 shadow-sm">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#232629] text-xs font-bold text-white">
-            FP
-          </span>
-          <div>
-            <p className="text-sm font-bold text-[#232629]">
-              FrameYourPics Operations
-            </p>
-            <p className="text-[11px] text-[#6E6962]">
-              Restricted Admin &amp; Project Management Portal
-            </p>
-          </div>
+        <div className="space-y-1.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logo-horizontal.png"
+            alt="FrameYourPics"
+            className="h-9 w-auto object-contain"
+          />
+          <p className="text-[11px] font-medium text-[#6E6962]">
+            Restricted Admin &amp; Project Management Portal
+          </p>
         </div>
 
         <h1 className="mt-6 font-serif text-3xl font-semibold text-[#232629]">
