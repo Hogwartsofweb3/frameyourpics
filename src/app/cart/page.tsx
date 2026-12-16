@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Lock, Minus, Plus, Trash2, ShoppingBag, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -23,9 +23,19 @@ export default function CartAndCheckoutPage() {
   } = useStore();
 
   const activeZones = deliveryZones.filter((z) => z.isActive !== false);
+  const [mounted, setMounted] = useState(false);
   const [fullName, setFullName] = useState(user?.fullName || "");
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState(user?.phone || "");
+
+  useEffect(() => {
+    setMounted(true);
+    if (user) {
+      setFullName((prev) => prev || user.fullName);
+      setEmail((prev) => prev || user.email);
+      setPhone((prev) => prev || user.phone);
+    }
+  }, [user]);
   const [addressLine, setAddressLine] = useState("");
   const [zoneId, setZoneId] = useState(activeZones[0]?.id || "");
   const [lga, setLga] = useState(activeZones[0]?.lgas[0] || "");
@@ -78,6 +88,10 @@ export default function CartAndCheckoutPage() {
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
+    if (!user) {
+      router.push("/auth/login?next=/cart");
+      return;
+    }
     if (cart.length === 0) return;
     setError("");
     setSubmitting(true);
@@ -193,7 +207,47 @@ export default function CartAndCheckoutPage() {
           </span>
         </div>
 
-        {cart.length === 0 ? (
+        {!mounted ? (
+          <div className="mt-10 rounded-3xl border border-[#DDD4C7] bg-white p-12 text-center text-xs text-[#6E6962]">
+            Loading your cart...
+          </div>
+        ) : !user ? (
+          <div className="mx-auto mt-10 max-w-lg rounded-3xl border border-[#DDD4C7] bg-white p-8 text-center sm:p-12">
+            <Lock className="mx-auto h-9 w-9 text-[#8C735B]" />
+            <h2 className="mt-4 font-serif text-2xl font-semibold text-[#232629] sm:text-3xl">
+              {cart.length > 0
+                ? "Sign in to view your cart & checkout"
+                : "Sign in to access your cart"}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#5C5852]">
+              {cart.length > 0
+                ? `You have ${cart.reduce((s, c) => s + c.quantity, 0)} item${cart.reduce((s, c) => s + c.quantity, 0) === 1 ? "" : "s"} saved in your cart. Sign in or create a FrameYourPics account to review your items and complete your purchase.`
+                : "Create or sign in to your FrameYourPics account to save framed designs, manage your cart, and place orders."}
+            </p>
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link
+                href="/auth/login?next=/cart"
+                className="rounded-full bg-[#232629] px-7 py-3 text-xs font-semibold text-white transition hover:bg-[#3A3E42]"
+              >
+                Sign In to Continue
+              </Link>
+              <Link
+                href="/auth/signup?next=/cart"
+                className="rounded-full border border-[#DDD4C7] bg-[#F9F7F3] px-7 py-3 text-xs font-semibold text-[#232629] transition hover:bg-[#EFEAE2]"
+              >
+                Create Account
+              </Link>
+            </div>
+            <div className="mt-5">
+              <Link
+                href="/gallery"
+                className="text-xs font-medium text-[#8C735B] underline underline-offset-4 hover:text-[#232629]"
+              >
+                Continue browsing frames
+              </Link>
+            </div>
+          </div>
+        ) : cart.length === 0 ? (
           <div className="mt-10 rounded-3xl border border-[#DDD4C7] bg-white p-14 text-center">
             <ShoppingBag className="mx-auto h-10 w-10 text-[#8C735B]" />
             <h2 className="mt-4 font-serif text-2xl font-semibold text-[#232629]">

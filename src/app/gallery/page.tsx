@@ -50,6 +50,14 @@ export default function GalleryPage() {
     "featured"
   );
   const [showSampleArt, setShowSampleArt] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const activeFilterCount =
+    selectedSizes.length +
+    selectedMaterials.length +
+    selectedStyles.length +
+    selectedColours.length +
+    (maxPrice < 150000 ? 1 : 0);
 
   const toggle = (list: string[], setList: (v: string[]) => void, item: string) => {
     setList(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
@@ -128,16 +136,16 @@ export default function GalleryPage() {
       <Navbar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        {/* Instant "Try Your Photo Across All 33 Frames" Banner */}
-        <div className="mb-8 flex flex-col items-start justify-between gap-4 rounded-3xl border border-[#DDD4C7] bg-[#EFEAE2] p-5 sm:flex-row sm:items-center sm:px-7">
+        {/* Instant "Try Your Photo Across Frames" Banner */}
+        <div className="mb-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#DDD4C7] bg-[#EFEAE2] p-4 sm:mb-8 sm:flex-row sm:items-center sm:rounded-3xl sm:px-7 sm:py-5">
           <div>
             <h1 className="font-serif text-2xl font-semibold text-[#232629] sm:text-3xl">
-              Shop Curated Frames ({filtered.length})
+              Shop Frames
             </h1>
             <p className="mt-1 text-xs text-[#5C5852] sm:text-sm">
               {activePhoto
-                ? `Showing your uploaded photo (${activePhoto.originalFilename}) live inside every frame below. Click any frame to customize & order!`
-                : "Click any frame you like to upload your picture & preview it live — or upload once here to see your photo inside all 33 frames at once."}
+                ? `Showing your uploaded photo (${activePhoto.originalFilename}) live inside every frame below. Click any frame to customize & order.`
+                : "Select any frame to upload your photo and preview it live — or upload once here to see your photo across our frames."}
             </p>
           </div>
 
@@ -187,7 +195,20 @@ export default function GalleryPage() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD4C7] bg-white px-3 py-2 text-xs font-semibold text-[#232629] hover:bg-[#EFEAE2] lg:hidden"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#8C735B]" />
+              Filters
+              {activeFilterCount > 0 && (
+                <span className="rounded-full bg-[#232629] px-1.5 py-0.5 text-[10px] text-white">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
             {!activePhoto && (
               <button
                 type="button"
@@ -217,16 +238,16 @@ export default function GalleryPage() {
               className="rounded-xl border border-[#DDD4C7] bg-white px-3.5 py-2 text-xs font-medium text-[#232629] outline-none"
             >
               <option value="featured">Featured First</option>
-              <option value="code">Catalog Order (FYP-01 → 33)</option>
+              <option value="code">Catalog Order</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
             </select>
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left Filter Sidebar */}
-          <aside className="space-y-6 lg:col-span-3">
+        <div className="mt-6 grid grid-cols-1 gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8">
+          {/* Left Filter Sidebar (collapsible on mobile so frames appear immediately) */}
+          <aside className={cn("space-y-6 lg:col-span-3", mobileFiltersOpen ? "block" : "hidden lg:block")}>
             <div className="rounded-2xl border border-[#DDD4C7] bg-white p-5">
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-[#232629]">
@@ -364,9 +385,9 @@ export default function GalleryPage() {
             </div>
           </aside>
 
-          {/* 33-Frame Product Grid */}
+          {/* Frame Product Grid (2-col on mobile, 3-col on desktop) */}
           <div className="lg:col-span-9">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6">
               {filtered.map((product) => {
                 const availVariants = product.variants.filter((v) => v.isAvailable);
                 const lowest = Math.min(
@@ -430,21 +451,21 @@ export default function GalleryPage() {
                       </span>
                     </div>
 
-                    <div className="flex flex-1 flex-col justify-between p-4">
+                    <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-4">
                       <div>
-                        <h3 className="text-sm font-semibold text-[#232629] group-hover:text-[#8C735B]">
+                        <h3 className="text-xs font-semibold text-[#232629] group-hover:text-[#8C735B] sm:text-sm">
                           {product.name}
                         </h3>
-                        <p className="mt-0.5 text-xs text-[#6E6962]">
-                          {product.material} • {product.style} • {product.colour}
+                        <p className="mt-0.5 text-[11px] text-[#6E6962] sm:text-xs">
+                          {product.material} • {product.style}
                         </p>
                       </div>
-                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#F2EDE4] pt-3">
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1 border-t border-[#F2EDE4] pt-2.5 sm:mt-3 sm:gap-2 sm:pt-3">
                         <span className="whitespace-nowrap text-xs font-semibold text-[#232629] sm:text-sm">
                           From {formatNgn(lowest)}
                         </span>
-                        <span className="whitespace-nowrap text-xs font-semibold text-[#8C735B] group-hover:text-[#232629]">
-                          {activePhoto ? "Select Size →" : "Try Photo →"}
+                        <span className="whitespace-nowrap text-[11px] font-semibold text-[#8C735B] group-hover:text-[#232629] sm:text-xs">
+                          {activePhoto ? "Select →" : "Try Photo →"}
                         </span>
                       </div>
                     </div>

@@ -303,7 +303,7 @@ export default function ProductDetailPage() {
                         });
                       }}
                       onPointerUp={() => setDragging(false)}
-                      className="absolute cursor-grab overflow-hidden shadow-inner active:cursor-grabbing"
+                      className="absolute cursor-grab touch-none overflow-hidden shadow-inner active:cursor-grabbing"
                       style={{
                         left: `${ax * 100}%`,
                         top: `${ay * 100}%`,
@@ -515,7 +515,7 @@ export default function ProductDetailPage() {
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#6E6962]">
                 1. Choose Frame Size
               </h2>
-              <div className="mt-2 grid grid-cols-4 gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {product.variants
                   .filter((v) => v.isAvailable)
                   .map((v) => {

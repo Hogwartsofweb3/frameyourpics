@@ -22,35 +22,35 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-16">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-6">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFEAE2] px-3.5 py-1 text-xs font-medium text-[#8C735B]">
                 Custom Photo Framing • Nigeria
               </span>
-              <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#8C735B] sm:text-5xl lg:text-6xl">
+              <h1 className="mt-4 font-serif text-3xl font-semibold leading-[1.08] tracking-tight text-[#8C735B] sm:mt-5 sm:text-5xl lg:text-6xl">
                 Frame Your Photos,{" "}
                 <span className="text-[#232629]">Previewed Before You Order.</span>
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#5C5852]">
-                Upload your photograph, preview it live inside our{" "}
-                {activeProducts.length} real wood, metal, and classic frames,
-                and order it printed and framed or as an empty frame.
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#5C5852] sm:mt-5 sm:text-base">
+                Upload your photograph, preview it live inside our wood, metal,
+                and classic frames, and order it printed and framed or as an
+                empty frame.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
                 <Link
                   href="/studio"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#232629] px-8 py-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3A3E42]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#232629] px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3A3E42] sm:px-8 sm:py-4"
                 >
                   <Upload className="h-4 w-4" />
                   Upload Your Photo
                 </Link>
                 <Link
                   href="/gallery"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CFC5B6] bg-white px-7 py-4 text-sm font-semibold text-[#232629] transition hover:bg-[#EFEAE2]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CFC5B6] bg-white px-7 py-3.5 text-sm font-semibold text-[#232629] transition hover:bg-[#EFEAE2] sm:py-4"
                 >
-                  Explore All {activeProducts.length} Frames
+                  Explore Frames
                 </Link>
               </div>
 
@@ -166,11 +166,11 @@ export default function HomePage() {
               href="/gallery"
               className="inline-flex items-center gap-1 text-sm font-semibold text-[#232629] hover:text-[#8C735B]"
             >
-              View All {activeProducts.length} Frames <ArrowRight className="h-4 w-4" />
+              View All Frames <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3.5 sm:mt-8 sm:gap-6 lg:grid-cols-4">
             {featured.map((product) => {
               const lowestPrice = Math.min(
                 ...product.variants.map((v) => v.sellingPrice)
@@ -196,24 +196,24 @@ export default function HomePage() {
                       className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.03]"
                     />
                   </Link>
-                  <div className="flex flex-1 flex-col justify-between p-4">
+                  <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
                     <div>
-                      <h3 className="text-sm font-semibold text-[#232629]">
+                      <h3 className="text-xs font-semibold text-[#232629] sm:text-sm">
                         {product.name}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[#6E6962]">
+                      <p className="mt-0.5 text-[11px] text-[#6E6962] sm:text-xs">
                         {product.material} • {product.style}
                       </p>
                     </div>
-                    <div className="mt-3 flex items-center justify-between border-t border-[#F2EDE4] pt-3">
-                      <span className="text-sm font-semibold text-[#232629]">
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1 border-t border-[#F2EDE4] pt-2.5 sm:mt-3 sm:pt-3">
+                      <span className="text-xs font-semibold text-[#232629] sm:text-sm">
                         From {formatNgn(lowestPrice)}
                       </span>
                       <Link
                         href={`/gallery/${product.slug}`}
-                        className="text-xs font-semibold text-[#8C735B] underline underline-offset-4 hover:text-[#232629]"
+                        className="text-[11px] font-semibold text-[#8C735B] underline underline-offset-4 hover:text-[#232629] sm:text-xs"
                       >
-                        Upload &amp; Preview
+                        Preview
                       </Link>
                     </div>
                   </div>

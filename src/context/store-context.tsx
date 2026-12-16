@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type {
   AuditLogEntry,
   CartItem,
@@ -166,6 +167,57 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+
+    const mapSessionUser = (sbUser: {
+      id: string;
+      email?: string;
+      user_metadata?: Record<string, unknown>;
+    }): AuthUser => {
+      const email = sbUser.email || "";
+      const metaName =
+        (sbUser.user_metadata?.full_name as string) ||
+        (sbUser.user_metadata?.name as string) ||
+        email.split("@")[0] ||
+        "Customer";
+      const matchedStaff = INITIAL_STAFF.find(
+        (s) => s.email.toLowerCase() === email.toLowerCase() && s.active
+      );
+      return {
+        id: sbUser.id,
+        email,
+        fullName: metaName,
+        phone: (sbUser.user_metadata?.phone as string) || "",
+        role: matchedStaff?.role || "customer",
+      };
+    };
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) {
+        setUser(mapSessionUser(data.user));
+      } else {
+        setUser((prev) => (prev?.role === "admin" || prev?.role === "staff" ? prev : null));
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        setUser(mapSessionUser(session.user));
+      } else {
+        setUser(null);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!hydrated) return;
     try {
       localStorage.setItem(
@@ -238,7 +290,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const logout = () => setUser(null);
+  const logout = () => {
+    setUser(null);
+    if (isSupabaseConfigured()) {
+      const supabase = createSupabaseBrowserClient();
+      supabase?.auth.signOut().catch(() => {});
+    }
+  };
 
   const updateSettings = (patch: Partial<StoreSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
